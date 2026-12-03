@@ -25,6 +25,8 @@
   * 统一 `375×812pt (1x)` 基准画布与四端单位换算（`pt / dp / rpx / vw`），内置灵动岛/Home Indicator、Android 手势条、**微信小程序右上角 94pt（188rpx）胶囊避让区** 与 `env(safe-area-inset-*)` 规范。
 * **🛡️ 跨风格不变的 UE / 验收硬红线**
   * 视觉高度与 `≥44×44pt`（Android `48dp`）热区分离防肥药丸、同心圆角、1px 物理细线、等宽数字 `tabular-nums`、软键盘 300–350pt 空间预算、防连点锁、6 大页面状态（正常/骨架屏/空态/断网重试/无权限/极限溢出）与 10 项上线走查门禁。
+* **🖼️ 可选轻量模式：品牌宣传图 / App Store 商店图 / 产品落地页**
+  * 按需加载 [`references/promo-appstore.md`](references/promo-appstore.md)，复用项目同源主体色与风格，内置 App Store (`1320×2868`) / Google Play / 品牌海报规格、4–6 屏轻量分镜、防 AI 模板装饰与真实内容红线——**零脚本、零重流程，日常 App UI 零负担**。
 * **📦 附带离线交互式规范手册与多端 Design Tokens**
   * 开箱即用的 W3C JSON Tokens、CSS 变量文件，以及单文件零依赖交互式 HTML 手册（支持实时取色、切换风格与四端真机模拟，一键导出 `CSS / JSON / WXSS / SwiftUI / Android XML`）。
 
@@ -85,7 +87,10 @@ git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git .agents/skills/mob
 ### 示例 3：发版前 UI/UE 视觉与交互走查
 > 请对照 `mobile-ui-ue-spec` 的 10 项上线前验收清单，走查当前 H5 个人中心页在 375px 屏宽、深色模式及软键盘弹起态下的布局与交互问题。
 
-### 示例 4：工程代码直接复用 Design Tokens
+### 示例 4：轻量产出 App Store 宣传图 / 品牌海报
+> 使用 `mobile-ui-ue-spec` 的品牌宣传图模式，为这款 App 设计 5 张 App Store 6.9" 宣传图（`1320×2868`）：延续当前 `#1677FF` 主题色与 `minimal` 风格，先给 5 屏分镜文案，再输出单文件 HTML 稿（前三张保证搜索缩略图一眼可读，不编造假评分/奖项）。
+
+### 示例 5：工程代码直接复用 Design Tokens
 ```css
 /* 引入 resources/design-tokens.css 后，只需覆写主题色与 data-style 即可换肤 */
 :root {
@@ -123,7 +128,8 @@ mobile-ui-ue-spec/
 │   ├── handbook-light.png
 │   └── handbook-dark.png
 ├── references/
-│   └── spec-full.md                   # 完整跨端 UI/UE 设计与交互规范手册
+│   ├── spec-full.md                   # 完整跨端 UI/UE 设计与交互规范手册
+│   └── promo-appstore.md              # 可选轻量指南：品牌宣传图 / App Store 商店图 / 产品落地页
 └── resources/
     ├── design-tokens.json             # W3C 标准 Design Tokens（含主题插槽与 5 套风格）
     ├── design-tokens.css              # CSS 变量 + 风格切换 + 1px 细线 + 安全区工具类

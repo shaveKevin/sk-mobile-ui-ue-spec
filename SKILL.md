@@ -2,11 +2,12 @@
 name: mobile-ui-ue-spec
 description: >-
   Cross-platform mobile UI/UE design system and engineering specification covering iOS, Android,
-  WeChat Mini Programs (小程序), and Mobile HTML5/H5. Dynamically adapts both theme color (主体色)
-  and visual style (主体风格: radius, surface, density, typography mood, motion) to each project's
-  subject while enforcing strict UX and accessibility invariants. Use whenever designing, implementing,
-  styling, theming, or reviewing mobile interfaces, components, responsive layouts, safe areas,
-  design tokens, dark mode, or pre-release UI/UE acceptance checks.
+  WeChat Mini Programs (小程序), and Mobile HTML5/H5, plus an optional lightweight mode for Brand
+  Promo visuals, App Store / Google Play screenshots, and Product Landing Pages. Dynamically adapts
+  both theme color (主体色) and visual style (主体风格: radius, surface, density, typography mood,
+  motion) to each project's subject while enforcing strict UX and accessibility invariants. Use
+  whenever designing, implementing, styling, theming, creating promo/App Store visuals, or reviewing
+  mobile interfaces, design tokens, dark mode, or pre-release UI/UE acceptance checks.
 ---
 
 # Mobile Cross-Platform UI/UE Specification (Adaptive Theme & Style)
@@ -64,19 +65,28 @@ Adapt the visual personality via 5 concrete token dimensions (either pick a star
   5. Unauthorized / Permission Denied (purpose explanation + settings/fallback)
   6. Extreme Data (very long strings, huge amounts, `99+` badges)
 
-## 3. Workflow
+## 3. Optional Mode: 品牌宣传图 / App Store 商店图 / 产品落地页 (Lightweight)
+
+Only load this mode when the user explicitly requests **App Store / Google Play screenshots, brand promo posters, social covers, or product landing pages** (daily app UI stays zero-overhead):
+
+- **Read on demand**: [references/promo-appstore.md](./references/promo-appstore.md)
+- **Lightweight workflow**: Inherit the project's `Theme Profile` (主体色 + 主体风格) and real UI screens → propose a concise 4–6 frame storyboard (1 message per frame, first 3 frames self-contained for App Store search thumbnails) → build directly in single-file HTML (`440×956 @3x` → `1320×2868` RGB, no transparency) without heavy multi-script ceremony. Only generate 2–3 lightweight style thumbnails when the user explicitly asks to explore directions.
+- **Honesty & Anti-Slop**: Show only real app UI and real verifiable awards/reviews; never invent badges, ratings, or filler uppercase micro-labels/Emoji icons.
+
+## 4. Workflow
 
 1. **Resolve Project Theme Profile**:
    - Inspect existing project styles/tokens/brand assets first; if greenfield, propose a `Theme Profile` (`主体色` + `主体风格预设/5维参数`) tailored to the project subject and document it in the project's design spec or theme config.
 2. **Consult Full Reference When Needed**:
-   - Complete multi-platform tables, style adaptation rules, component specs, and platform interaction differences: [references/spec-full.md](./references/spec-full.md)
+   - Mobile UI/UE multi-platform tables, style adaptation, and component specs: [references/spec-full.md](./references/spec-full.md)
+   - Brand promo posters, App Store / Google Play screenshots & landing pages (optional): [references/promo-appstore.md](./references/promo-appstore.md)
 3. **Reuse Ready-Made Assets**:
    - W3C Design Tokens JSON (theme color slot + 5 style profiles): [resources/design-tokens.json](./resources/design-tokens.json)
    - CSS Variables (`--theme-brand` + `[data-style="..."]` + hairline/safe-area utilities): [resources/design-tokens.css](./resources/design-tokens.css)
    - Standalone interactive visual handbook & multi-format token exporter: [resources/mobile-design-system.html](./resources/mobile-design-system.html)
-4. **Run Pre-Delivery QA Gate**: Before finishing any mobile UI design or implementation, verify all 10 checklist items below.
+4. **Run Pre-Delivery QA Gate**: Before finishing any mobile UI design or implementation, verify all 10 checklist items below (and the 5-item promo check when producing store/promo visuals).
 
-## 4. Pre-Delivery Verification Checklist
+## 5. Pre-Delivery Verification Checklist
 
 - [ ] **Theme & Style fit**: 主体色与主体风格（圆角/表面材质/密度/字重/动效）与项目主体一致，未硬编码游离品牌色或混搭零散圆角。
 - [ ] **Safe areas**: Dynamic Island, Home Indicator, and Android gesture bar do not overlap top bars or sticky bottom actions.
