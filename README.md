@@ -36,9 +36,11 @@
 
 打开 [`resources/mobile-design-system.html`](resources/mobile-design-system.html) 即可直接在浏览器离线运行（支持实时取色、切换 5 套主体风格、四端容器切换、44pt 热区透视与多端 Token 导出）：
 
-| 浅色模式 · iOS 灵动岛 · 现代极简 (`minimal`) | 深色模式 · 微信小程序胶囊 · 柔和亲和 (`soft`) |
-| :---: | :---: |
-| ![Light Mode Handbook](assets/handbook-light.png) | ![Dark Mode Handbook](assets/handbook-dark.png) |
+#### 浅色模式 · iOS 灵动岛 · 现代极简（`minimal`）
+![Light Mode Handbook](assets/handbook-light.png)
+
+#### 深色模式 · 微信小程序胶囊 · 柔和亲和（`soft`）
+![Dark Mode Handbook](assets/handbook-dark.png)
 
 ### 品牌宣传图 / App Store 商店图示例（可选轻量模式）
 

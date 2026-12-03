@@ -1032,15 +1032,15 @@
       </div>
     </header>
 
-    <!-- Navigation Tabs -->
+    <!-- Navigation Tabs (Clean Monochrome, Zero Emoji) -->
     <nav class="nav-tabs" id="mainNav">
-      <button class="nav-tab active" data-tab="components">🧩 组件模拟</button>
-      <button class="nav-tab" data-tab="units">📱 单位适配</button>
-      <button class="nav-tab" data-tab="colors">🎨 色彩体系</button>
-      <button class="nav-tab" data-tab="typography">🔤 字体排版</button>
-      <button class="nav-tab" data-tab="layout">📐 间距圆角</button>
-      <button class="nav-tab" data-tab="ux">✨ 状态动效</button>
-      <button class="nav-tab" data-tab="tokens">📦 Token 导出</button>
+      <button class="nav-tab active" data-tab="components">组件模拟</button>
+      <button class="nav-tab" data-tab="units">单位与安全区</button>
+      <button class="nav-tab" data-tab="colors">色彩体系</button>
+      <button class="nav-tab" data-tab="typography">字体排版</button>
+      <button class="nav-tab" data-tab="layout">间距与圆角</button>
+      <button class="nav-tab" data-tab="ux">状态与动效</button>
+      <button class="nav-tab" data-tab="tokens">Token 导出</button>
     </nav>
 
     <main class="panel-container">
@@ -1148,8 +1148,17 @@
                       <span style="font-size:13px; font-weight:600;" id="deliveryTitle">标准配送 · 预计明日达</span>
                       <span class="pill success">免运费</span>
                     </div>
-                    <div style="font-size:12px; color:var(--text-2); margin-bottom:8px;">
+                    <div style="font-size:12px; color:var(--text-2); margin-bottom:10px;">
                       上海市浦东新区张江科学城 · 138****8888
+                    </div>
+                    <div style="display:flex; gap:10px; align-items:center; padding:8px; border-radius:8px; background:var(--bg-fill); margin-bottom:10px;">
+                      <div style="width:44px; height:44px; border-radius:8px; background:var(--brand-tint); color:var(--brand); display:grid; place-items:center; flex-shrink:0;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6M9 13h4"/></svg>
+                      </div>
+                      <div style="flex:1; min-width:0;">
+                        <div style="font-size:12px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">降噪头戴式无线耳机 Pro</div>
+                        <div style="font-size:11px; color:var(--text-3); margin-top:2px;">星夜银 · 官方标配 × 1</div>
+                      </div>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:baseline; padding-top:8px; border-top:1px solid var(--border);">
                       <span style="font-size:12px; color:var(--text-3);">实付金额 (等宽数字)</span>
@@ -1186,19 +1195,19 @@
                 </div>
               </div>
 
-              <!-- TabBar -->
+              <!-- TabBar (Monochrome SVG Icons) -->
               <div class="p-tabbar" id="pTabbar">
                 <div class="p-tabbar-item active hit-target" onclick="switchTabBar(this, '首页')">
-                  <span class="ico">⌂</span><span>首页</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>首页</span>
                 </div>
                 <div class="p-tabbar-item hit-target" onclick="switchTabBar(this, '分类')">
-                  <span class="ico">⊞</span><span>分类</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>分类</span>
                 </div>
                 <div class="p-tabbar-item hit-target" onclick="switchTabBar(this, '消息')">
-                  <span class="ico">✉</span><span>消息</span><span class="badge">99+</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>消息</span><span class="badge">99+</span>
                 </div>
                 <div class="p-tabbar-item hit-target" onclick="switchTabBar(this, '我的')">
-                  <span class="ico">☺</span><span>我的</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg><span>我的</span>
                 </div>
               </div>
 
