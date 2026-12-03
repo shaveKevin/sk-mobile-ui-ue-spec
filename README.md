@@ -1,10 +1,10 @@
-# mobile-ui-ue-spec
+# sk-mobile-ui-ue-spec
 
 <p align="center">
   <strong>简体中文</strong> · <a href="README.en.md">English</a>
 </p>
 
-![mobile-ui-ue-spec hero showcase](assets/hero-banner.png)
+![sk-mobile-ui-ue-spec hero showcase](assets/hero-banner.png)
 
 <p align="center">
   <img src="https://img.shields.io/badge/Agent%20Skill-Open%20Spec-1677FF?style=flat-square" alt="Agent Skill" />
@@ -68,47 +68,50 @@
 
 ### 方式一：使用 Agent Skills CLI（推荐）
 ```bash
-npx skills add shaveKevin/mobile-ui-ue-spec
+npx skills add shaveKevin/sk-mobile-ui-ue-spec
 ```
 
 ### 方式二：Git Clone 到对应工具的 Skills 目录
 
 ```bash
 # 通用标准 / Codex / T3 Code（全局生效）
-git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git ~/.agents/skills/mobile-ui-ue-spec
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git ~/.agents/skills/sk-mobile-ui-ue-spec
 
 # Antigravity (AGY)（全局生效）
-git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git ~/.gemini/config/skills/mobile-ui-ue-spec
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git ~/.gemini/config/skills/sk-mobile-ui-ue-spec
 
 # Claude Code（全局生效）
-git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git ~/.claude/skills/mobile-ui-ue-spec
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git ~/.claude/skills/sk-mobile-ui-ue-spec
 
 # Cursor（全局生效）
-git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git ~/.cursor/skills/mobile-ui-ue-spec
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git ~/.cursor/skills/sk-mobile-ui-ue-spec
+
+# WorkBuddy（全局生效）
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git ~/.workbuddy/skills/sk-mobile-ui-ue-spec
 ```
 
 ### 方式三：随项目仓库团队共享
 ```bash
-git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git .agents/skills/mobile-ui-ue-spec
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git .agents/skills/sk-mobile-ui-ue-spec
 ```
 
 ---
 
 ## 使用方法
 
-安装后，当你在对话中涉及移动端页面设计、组件开发、样式重构或 UI/UE 走查时，Agent 会自动按需加载 `mobile-ui-ue-spec`。你也可以直接用自然语言指定项目主体色与风格：
+安装后，当你在对话中涉及移动端页面设计、组件开发、样式重构或 UI/UE 走查时，Agent 会自动按需加载 `sk-mobile-ui-ue-spec`。你也可以直接用自然语言指定项目主体色与风格：
 
 ### 示例 1：设计并实现新页面（指定主题色与风格）
-> 按 `mobile-ui-ue-spec` 规范，为我们的微信小程序设计并实现「订单确认页」：主体色 `#FFCC00`，主体风格用 `soft`（柔和亲和），需要兼容顶部胶囊避让、底部安全区和深色模式，并补齐骨架屏、空态和提交防连点。
+> 按 `sk-mobile-ui-ue-spec` 规范，为我们的微信小程序设计并实现「订单确认页」：主体色 `#FFCC00`，主体风格用 `soft`（柔和亲和），需要兼容顶部胶囊避让、底部安全区和深色模式，并补齐骨架屏、空态和提交防连点。
 
 ### 示例 2：在现有项目中保持风格统一
-> 参考 `mobile-ui-ue-spec` 新增一个「资产明细页」（iOS / Android），自动沿用当前仓库已有的主题色与 `pro` 紧凑金融风格，数字使用等宽字体，确保 44pt/48dp 最小热区。
+> 参考 `sk-mobile-ui-ue-spec` 新增一个「资产明细页」（iOS / Android），自动沿用当前仓库已有的主题色与 `pro` 紧凑金融风格，数字使用等宽字体，确保 44pt/48dp 最小热区。
 
 ### 示例 3：发版前 UI/UE 视觉与交互走查
-> 请对照 `mobile-ui-ue-spec` 的 10 项上线前验收清单，走查当前 H5 个人中心页在 375px 屏宽、深色模式及软键盘弹起态下的布局与交互问题。
+> 请对照 `sk-mobile-ui-ue-spec` 的 10 项上线前验收清单，走查当前 H5 个人中心页在 375px 屏宽、深色模式及软键盘弹起态下的布局与交互问题。
 
 ### 示例 4：轻量产出 App Store 宣传图 / 品牌海报
-> 使用 `mobile-ui-ue-spec` 的品牌宣传图模式，为这款 App 设计 5 张 App Store 6.9" 宣传图（`1320×2868`）：延续当前 `#1677FF` 主题色与 `minimal` 风格，先给 5 屏分镜文案，再输出单文件 HTML 稿（前三张保证搜索缩略图一眼可读，不编造假评分/奖项）。
+> 使用 `sk-mobile-ui-ue-spec` 的品牌宣传图模式，为这款 App 设计 5 张 App Store 6.9" 宣传图（`1320×2868`）：延续当前 `#1677FF` 主题色与 `minimal` 风格，先给 5 屏分镜文案，再输出单文件 HTML 稿（前三张保证搜索缩略图一眼可读，不编造假评分/奖项）。
 
 ### 示例 5：工程代码直接复用 Design Tokens
 ```css
@@ -139,7 +142,7 @@ git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git .agents/skills/mob
 ## 目录结构
 
 ```text
-mobile-ui-ue-spec/
+sk-mobile-ui-ue-spec/
 ├── SKILL.md                           # Agent Skill 主入口（渐进式加载指令 + 10 项门禁清单）
 ├── README.md                          # 中文项目文档与安装指南
 ├── README.en.md                       # English documentation

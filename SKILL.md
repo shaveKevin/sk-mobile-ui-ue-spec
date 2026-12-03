@@ -1,5 +1,5 @@
 ---
-name: mobile-ui-ue-spec
+name: sk-mobile-ui-ue-spec
 description: >-
   Cross-platform mobile UI/UE spec (iOS, Android, Mini Program/小程序, H5) with adaptive theme
   color & visual style, design tokens, dark mode, UI/UE QA, and optional lightweight App Store /

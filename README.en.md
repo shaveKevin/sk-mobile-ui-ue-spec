@@ -1,10 +1,10 @@
-# mobile-ui-ue-spec
+# sk-mobile-ui-ue-spec
 
 <p align="center">
   <a href="README.md">简体中文</a> · <strong>English</strong>
 </p>
 
-![mobile-ui-ue-spec English hero showcase](assets/hero-banner-en.png)
+![sk-mobile-ui-ue-spec English hero showcase](assets/hero-banner-en.png)
 
 <p align="center">
   <img src="https://img.shields.io/badge/Agent%20Skill-Open%20Spec-1677FF?style=flat-square" alt="Agent Skill" />
@@ -15,7 +15,7 @@
 
 A **portable, brand-agnostic, cross-platform mobile UI/UE design system Agent Skill** covering **iOS, Android, WeChat Mini Programs, and Mobile HTML5/H5**—plus an optional lightweight mode for **App Store / Google Play screenshots, brand promo posters, and product landing pages**.
 
-Instead of locking every project into one rigid template, `mobile-ui-ue-spec` separates **pluggable project aesthetics (Theme Color + 5-Dimension Style Profile)** from **non-negotiable UX & accessibility invariants** (safe areas, 44pt/48dp hitboxes, Mini Program 94pt capsule clearance, 1px physical hairlines, WCAG contrast, dark mode elevation, and all 6 mandatory page states).
+Instead of locking every project into one rigid template, `sk-mobile-ui-ue-spec` separates **pluggable project aesthetics (Theme Color + 5-Dimension Style Profile)** from **non-negotiable UX & accessibility invariants** (safe areas, 44pt/48dp hitboxes, Mini Program 94pt capsule clearance, 1px physical hairlines, WCAG contrast, dark mode elevation, and all 6 mandatory page states).
 
 ---
 
@@ -62,27 +62,30 @@ Follows the open **Agent Skills** layout with zero external dependencies or hard
 
 ### Option 1: Agent Skills CLI (Recommended)
 ```bash
-npx skills add shaveKevin/mobile-ui-ue-spec
+npx skills add shaveKevin/sk-mobile-ui-ue-spec
 ```
 
 ### Option 2: Git Clone to Your Agent's Global Skills Directory
 ```bash
 # Generic Agent Skills / Codex / T3 Code
-git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git ~/.agents/skills/mobile-ui-ue-spec
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git ~/.agents/skills/sk-mobile-ui-ue-spec
 
 # Antigravity (AGY)
-git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git ~/.gemini/config/skills/mobile-ui-ue-spec
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git ~/.gemini/config/skills/sk-mobile-ui-ue-spec
 
 # Claude Code
-git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git ~/.claude/skills/mobile-ui-ue-spec
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git ~/.claude/skills/sk-mobile-ui-ue-spec
 
 # Cursor
-git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git ~/.cursor/skills/mobile-ui-ue-spec
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git ~/.cursor/skills/sk-mobile-ui-ue-spec
+
+# WorkBuddy
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git ~/.workbuddy/skills/sk-mobile-ui-ue-spec
 ```
 
 ### Option 3: Share Inside a Project Repository
 ```bash
-git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git .agents/skills/mobile-ui-ue-spec
+git clone https://github.com/shaveKevin/sk-mobile-ui-ue-spec.git .agents/skills/sk-mobile-ui-ue-spec
 ```
 
 ---
@@ -90,16 +93,16 @@ git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git .agents/skills/mob
 ## Usage Examples
 
 ### 1. Design & Build a New Mobile Screen with Custom Theme + Style
-> Using `mobile-ui-ue-spec`, design and implement an Order Confirmation screen for our WeChat Mini Program with brand color `#FFCC00` and `soft` style. Ensure 94pt capsule clearance, automatic dark foreground contrast on bright yellow, dark mode support, skeleton loading, and double-tap protection.
+> Using `sk-mobile-ui-ue-spec`, design and implement an Order Confirmation screen for our WeChat Mini Program with brand color `#FFCC00` and `soft` style. Ensure 94pt capsule clearance, automatic dark foreground contrast on bright yellow, dark mode support, skeleton loading, and double-tap protection.
 
 ### 2. Match an Existing App's Visual System
-> Follow `mobile-ui-ue-spec` to build a Portfolio Details screen (iOS & Android) using our existing theme color and `pro` compact density, with `tabular-nums` alignment and 44pt/48dp minimum touch targets.
+> Follow `sk-mobile-ui-ue-spec` to build a Portfolio Details screen (iOS & Android) using our existing theme color and `pro` compact density, with `tabular-nums` alignment and 44pt/48dp minimum touch targets.
 
 ### 3. Generate Lightweight App Store Promo Screenshots
-> Use the promo mode in `mobile-ui-ue-spec` to design 5 App Store 6.9" screenshots (`1320×2868`) matching our `#00A870` ledger app. Start with a 5-frame storyboard, then output a single-file HTML sheet—keep the first 3 frames readable at search thumbnail size and do not invent fake ratings or awards.
+> Use the promo mode in `sk-mobile-ui-ue-spec` to design 5 App Store 6.9" screenshots (`1320×2868`) matching our `#00A870` ledger app. Start with a 5-frame storyboard, then output a single-file HTML sheet—keep the first 3 frames readable at search thumbnail size and do not invent fake ratings or awards.
 
 ### 4. Pre-Release UI/UE Audit
-> Audit our mobile H5 checkout flow against the 10-point `mobile-ui-ue-spec` verification checklist across 375px width, dark mode, and soft-keyboard open states.
+> Audit our mobile H5 checkout flow against the 10-point `sk-mobile-ui-ue-spec` verification checklist across 375px width, dark mode, and soft-keyboard open states.
 
 ### 5. Drop-In CSS Theme & Style Override
 ```css
@@ -130,7 +133,7 @@ git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git .agents/skills/mob
 ## Repository Structure
 
 ```text
-mobile-ui-ue-spec/
+sk-mobile-ui-ue-spec/
 ├── SKILL.md                           # Main Agent Skill entry (progressive disclosure + QA gate)
 ├── README.md                          # Chinese documentation (简体中文)
 ├── README.en.md                       # English documentation
