@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>移动端跨端 UI/UE 交互式设计规范手册</title>
+  <style>
+    /* ============================================================
+       Design Tokens (Embedded for standalone zero-dependency run)
+       ============================================================ */
+    :root,
+    [data-theme="light"] {
+      --brand: #1677FF;
+      --on-brand: #FFFFFF;
+      --brand-active: #0958D9;
+      --brand-tint: rgba(22, 119, 255, 0.10);
+      --brand-border: rgba(22, 119, 255, 0.30);
+
+      --success: #00B578;
+      --success-tint: rgba(0, 181, 120, 0.12);
+      --warning: #FF8F1F;
+      --warning-tint: rgba(255, 143, 31, 0.14);
+      --danger: #FF3141;
+      --danger-tint: rgba(255, 49, 65, 0.12);
+
+      --text-1: #1A1D24;
+      --text-2: #5C6270;
+      --text-3: #8C93A3;
+      --text-disabled: #B8BEC9;
+
+      --bg-page: #F4F6F9;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #FFFFFF;
+      --bg-fill: #F0F2F5;
+      --bg-code: #16181D;
+      --bg-mask: rgba(0, 0, 0, 0.52);
+
+      --border: #E5E8EE;
+      --border-strong: #CDD3DF;
+
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-phone: 0 14px 36px rgba(15, 23, 42, 0.14);
+
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      /* Adaptive Style Profile Tokens (default: minimal) */
+      --style-btn-r: 8px;
+      --style-card-r: 12px;
+      --style-sheet-r: 16px;
+      --style-card-pad: 12px;
+      --style-card-bw: 1px;
+      --style-card-shadow: none;
+      --style-nav-bg: var(--bg-surface);
+      --style-nav-blur: none;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans CJK SC", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-style="glass"] {
+      --style-btn-r: 10px;
+      --style-card-r: 14px;
+      --style-sheet-r: 20px;
+      --style-card-pad: 12px;
+      --style-card-bw: 1px;
+      --style-card-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --style-nav-bg: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+      --style-nav-blur: saturate(180%) blur(14px);
+    }
+    [data-style="pro"] {
+      --style-btn-r: 6px;
+      --style-card-r: 8px;
+      --style-sheet-r: 12px;
+      --style-card-pad: 10px;
+      --style-card-bw: 1px;
+      --style-card-shadow: none;
+    }
+    [data-style="soft"] {
+      --style-btn-r: 9999px;
+      --style-card-r: 16px;
+      --style-sheet-r: 22px;
+      --style-card-pad: 14px;
+      --style-card-bw: 0px;
+      --style-card-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+    [data-style="editorial"] {
+      --style-btn-r: 4px;
+      --style-card-r: 6px;
+      --style-sheet-r: 10px;
+      --style-card-pad: 12px;
+      --style-card-bw: 1.5px;
+      --style-card-shadow: none;
+    }
+
+    [data-theme="dark"] {
+      --brand: #3C89FF;
+      --brand-active: #2B6FE0;
+      --brand-tint: rgba(60, 137, 255, 0.18);
+      --brand-border: rgba(60, 137, 255, 0.36);
+
+      --success: #1FC98E;
+      --success-tint: rgba(31, 201, 142, 0.16);
+      --warning: #FFA340;
+      --warning-tint: rgba(255, 163, 64, 0.16);
+      --danger: #FF525F;
+      --danger-tint: rgba(255, 82, 95, 0.16);
+
+      --text-1: #F2F4F8;
+      --text-2: #A6AEBE;
+      --text-3: #6F7788;
+      --text-disabled: #4A505E;
+
+      --bg-page: #0D0E11;
+      --bg-surface: #181A20;
+      --bg-elevated: #23262F;
+      --bg-fill: #252832;
+      --bg-code: #0B0C0F;
+      --bg-mask: rgba(0, 0, 0, 0.72);
+
+      --border: #2B2F3A;
+      --border-strong: #3B4150;
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-phone: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-1);
+      line-height: 1.5;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--brand);
+      color: var(--on-brand);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .brand-title h1 {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-1);
+    }
+    .brand-title .sub {
+      font-size: 12px;
+      color: var(--text-3);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .theme-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 8px 0 5px;
+      background: var(--bg-fill);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
+    }
+    .theme-color-input {
+      width: 20px;
+      height: 20px;
+      border: none;
+      padding: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .theme-color-input::-webkit-color-swatch-wrapper { padding: 0; }
+    .theme-color-input::-webkit-color-swatch { border: 1px solid rgba(0,0,0,0.15); border-radius: 50%; }
+    .theme-hex-input {
+      width: 62px;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-1);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 7px;
+      background: var(--bg-fill);
+      border-radius: var(--radius-full);
+    }
+    .preset-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(0,0,0,0.12);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .style-select {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-1);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+    }
+    .style-select:hover { border-color: var(--brand); }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-1);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .theme-btn:hover { border-color: var(--brand); color: var(--brand); }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 8px 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-tab {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-tab:hover {
+      background: var(--bg-fill);
+      color: var(--text-1);
+    }
+    .nav-tab.active {
+      background: var(--brand-tint);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    /* Main Panels */
+    .panel-container {
+      padding: 16px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+    .section-head p {
+      font-size: 12px;
+      color: var(--text-2);
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card + .card { margin-top: 12px; }
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--brand-tint);
+      color: var(--brand);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .pill.success { background: var(--success-tint); color: var(--success); }
+    .pill.warning { background: var(--warning-tint); color: var(--warning); }
+    .pill.danger { background: var(--danger-tint); color: var(--danger); }
+
+    /* Segmented control */
+    .seg {
+      display: inline-flex;
+      background: var(--bg-fill);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg button.active {
+      background: var(--bg-surface);
+      color: var(--brand);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       Tab 1: Components & Phone Simulator
+       ============================================================ */
+    .studio-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 316px;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .studio-layout { grid-template-columns: 1fr; }
+    }
+
+    /* Realistic Phone Frame */
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .phone-frame {
+      width: 312px;
+      background: var(--bg-page);
+      border: 8px solid #1E222B;
+      border-radius: 38px;
+      box-shadow: var(--shadow-phone);
+      overflow: hidden;
+      position: relative;
+      user-select: none;
+    }
+    [data-theme="dark"] .phone-frame { border-color: #2E3442; }
+
+    /* Status Bar */
+    .p-status {
+      height: 36px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      color: var(--text-1);
+      position: relative;
+    }
+    .p-island {
+      width: 78px;
+      height: 20px;
+      background: #111318;
+      border-radius: 12px;
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      transform: translateX(-50%);
+    }
+    .p-status.android .p-island { width: 12px; height: 12px; top: 12px; border-radius: 50%; }
+    .p-status.h5 .p-island { display: none; }
+
+    /* NavBar */
+    .p-navbar {
+      height: 44px;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--style-nav-bg);
+      backdrop-filter: var(--style-nav-blur);
+      -webkit-backdrop-filter: var(--style-nav-blur);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .p-nav-left, .p-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 72px;
+    }
+    .p-nav-right { justify-content: flex-end; }
+    .p-nav-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-navbar.android .p-nav-title {
+      position: absolute;
+      left: 44px;
+      font-size: 16px;
+    }
+    .wx-capsule {
+      display: none;
+      align-items: center;
+      height: 28px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-fill);
+      padding: 0 8px;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-1);
+    }
+    .wx-capsule .sep { width: 1px; height: 14px; background: var(--border-strong); }
+    .p-navbar.mini .wx-capsule { display: flex; }
+    .p-navbar.mini .p-nav-action-default { display: none; }
+    .p-navbar.mini .p-nav-title { max-width: 120px; }
+
+    /* Phone Body */
+    .p-body {
+      padding: 12px;
+      min-height: 430px;
+      max-height: 460px;
+      overflow-y: auto;
+      background: var(--bg-page);
+      position: relative;
+    }
+
+    /* Touch Target Debug Mode */
+    .touch-debug .hit-target {
+      outline: 1.5px dashed #FF3141 !important;
+      background-color: rgba(255, 49, 65, 0.12) !important;
+      position: relative;
+    }
+    .hit-btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-1);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Mobile UI Components inside Phone */
+    .m-tabs {
+      display: flex;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+    .m-tab {
+      flex: 1;
+      text-align: center;
+      padding: 6px 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-2);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .m-tab.active {
+      background: var(--brand);
+      color: var(--on-brand);
+      font-weight: 600;
+    }
+
+    .m-card {
+      background: var(--bg-surface);
+      border-radius: var(--style-card-r);
+      padding: var(--style-card-pad);
+      margin-bottom: 10px;
+      border: var(--style-card-bw) solid var(--border-strong);
+      box-shadow: var(--style-card-shadow);
+      transition: border-radius 0.2s ease, padding 0.2s ease, box-shadow 0.2s ease;
+    }
+    .m-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--style-btn-r);
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .m-btn.full { width: 100%; }
+    .m-btn.sm { height: 32px; padding: 0 10px; font-size: 12px; }
+    .m-btn.primary { background: var(--brand); color: var(--on-brand); }
+    .m-btn.primary:active { background: var(--brand-active); transform: scale(0.98); }
+    .m-btn.secondary { background: var(--brand-tint); color: var(--brand); }
+    .m-btn.outline { background: transparent; border-color: var(--border-strong); color: var(--text-1); }
+    .m-btn.danger { background: var(--danger-tint); color: var(--danger); }
+    .m-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .m-field { margin-bottom: 8px; }
+    .m-label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 4px; font-weight: 500; }
+    .m-input-box {
+      display: flex;
+      align-items: center;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      transition: border-color 0.15s;
+    }
+    .m-input-box:focus-within { border-color: var(--brand); }
+    .m-input-box.error { border-color: var(--danger); }
+    .m-input-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text-1);
+      font-size: 13px;
+      min-width: 0;
+    }
+    .m-err { font-size: 11px; color: var(--danger); margin-top: 3px; display: none; }
+    .m-err.show { display: block; }
+
+    /* TabBar */
+    .p-tabbar {
+      height: 50px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      align-items: center;
+    }
+    .p-tabbar-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      color: var(--text-3);
+      cursor: pointer;
+      position: relative;
+      height: 44px;
+    }
+    .p-tabbar-item.active { color: var(--brand); font-weight: 600; }
+    .p-tabbar-item .ico { font-size: 16px; line-height: 1; }
+    .badge {
+      position: absolute;
+      top: 3px;
+      right: 16px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0 4px;
+      min-width: 15px;
+      height: 15px;
+      border-radius: 99px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Home Indicator */
+    .p-home-bar {
+      height: 22px;
+      background: var(--bg-surface);
+      display: grid;
+      place-items: center;
+    }
+    .p-home-pill {
+      width: 108px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--text-1);
+      opacity: 0.28;
+    }
+    .p-home-bar.android { height: 14px; }
+    .p-home-bar.android .p-home-pill { width: 72px; height: 3px; }
+    .p-home-bar.h5 { height: 6px; }
+    .p-home-bar.h5 .p-home-pill { display: none; }
+
+    /* Phone Overlays: Toast, Dialog, Bottom Sheet */
+    .p-toast {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      transform: translate(-50%, -50%) scale(0.92);
+      background: rgba(20, 22, 28, 0.88);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      max-width: 220px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 30;
+    }
+    .p-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    .p-mask {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-mask);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .p-mask.show { opacity: 1; pointer-events: auto; }
+
+    .p-dialog {
+      width: 248px;
+      background: var(--bg-elevated);
+      border-radius: 12px;
+      overflow: hidden;
+      transform: scale(0.92);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .p-mask.show .p-dialog { transform: scale(1); }
+    .p-dialog-body { padding: 18px 16px 14px; text-align: center; }
+    .p-dialog-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .p-dialog-desc { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+    .p-dialog-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+    .p-dialog-actions button {
+      height: 42px;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .p-dialog-actions .cancel { color: var(--text-2); border-right: 1px solid var(--border); }
+    .p-dialog-actions .confirm { color: var(--brand); font-weight: 600; }
+
+    .p-sheet-mask {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-mask);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+      z-index: 22;
+      display: flex;
+      align-items: flex-end;
+    }
+    .p-sheet-mask.show { opacity: 1; pointer-events: auto; }
+    .p-sheet {
+      width: 100%;
+      background: var(--bg-elevated);
+      border-radius: var(--style-sheet-r) var(--style-sheet-r) 0 0;
+      padding: 10px 14px 20px;
+      transform: translateY(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .p-sheet-mask.show .p-sheet { transform: translateY(0); }
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      background: var(--border-strong);
+      border-radius: 99px;
+      margin: 0 auto 10px;
+    }
+    .sheet-item {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    /* Skeleton animation */
+    .skel {
+      background: linear-gradient(90deg, var(--bg-fill) 25%, var(--border) 50%, var(--bg-fill) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px;
+    }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    /* ============================================================
+       Tab 2: Colors
+       ============================================================ */
+    .swatch {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-surface);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .swatch:hover { transform: translateY(-2px); border-color: var(--brand); }
+    .swatch-color {
+      height: 54px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 6px 8px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .swatch-info { padding: 8px; }
+    .swatch-name { font-size: 12px; font-weight: 600; color: var(--text-1); }
+    .swatch-code { font-size: 11px; color: var(--text-3); font-family: var(--font-mono); margin-top: 2px; }
+
+    /* ============================================================
+       Tab 3: Units & Safe Area
+       ============================================================ */
+    .unit-box {
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-fill);
+      border: 1px solid var(--border);
+    }
+    .unit-box .u-label { font-size: 11px; color: var(--text-3); }
+    .unit-box .u-val { font-size: 20px; font-weight: 700; color: var(--brand); font-family: var(--font-mono); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .unit-box .u-sub { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+
+    .safe-diagram {
+      border: 2px solid var(--border-strong);
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--bg-page);
+      max-width: 340px;
+      margin: 0 auto;
+    }
+    .safe-zone {
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+    .safe-zone.warn { background: var(--warning-tint); color: var(--warning); }
+    .safe-zone.brand { background: var(--brand-tint); color: var(--brand); }
+    .safe-zone.danger { background: var(--danger-tint); color: var(--danger); }
+    .safe-zone.ok { background: var(--success-tint); color: var(--success); min-height: 96px; flex-direction: column; justify-content: center; gap: 4px; }
+
+    /* ============================================================
+       Tab 4: Typography
+       ============================================================ */
+    .type-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 125px;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 600px) {
+      .type-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+    .type-meta { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+
+    /* ============================================================
+       Tab 5: Spacing & Radius
+       ============================================================ */
+    .space-row {
+      display: grid;
+      grid-template-columns: 76px 50px 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+    }
+    .space-bar {
+      height: 16px;
+      border-radius: 4px;
+      background: var(--brand);
+      opacity: 0.85;
+    }
+    .concentric-outer {
+      background: var(--brand-tint);
+      border: 2px solid var(--brand);
+      transition: all 0.15s ease;
+    }
+    .concentric-inner {
+      background: var(--brand);
+      color: var(--on-brand);
+      height: 76px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    /* ============================================================
+       Tab 6: UX States & Motion
+       ============================================================ */
+    .motion-track {
+      height: 34px;
+      background: var(--bg-fill);
+      border-radius: var(--radius-full);
+      padding: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .motion-ball {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--brand);
+      transform: translateX(0);
+    }
+    .motion-ball.go { transform: translateX(220px); }
+
+    /* ============================================================
+       Tab 7: Tokens Export & Checklist
+       ============================================================ */
+    pre.code-view {
+      background: var(--bg-code);
+      color: #E2E8F0;
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow: auto;
+      max-height: 290px;
+    }
+    .qa-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--bg-surface);
+      transition: all 0.15s;
+    }
+    .qa-item.checked {
+      background: var(--success-tint);
+      border-color: var(--success);
+    }
+    .qa-item.checked .qa-text { text-decoration: line-through; color: var(--text-2); }
+    .qa-item input { margin-top: 3px; accent-color: var(--success); }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--bg-fill);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Global copy toast */
+    .global-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1A1D24;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 9999;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+    .global-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    table.spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.spec-table th, table.spec-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.spec-table th { color: var(--text-3); font-weight: 600; background: var(--bg-fill); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-title">
+        <div class="brand-logo">UI</div>
+        <div>
+          <h1>移动端跨端 UI/UE 设计规范手册</h1>
+          <div class="sub">按项目主体可调「主体色 + 主体风格」· iOS / Android / 小程序 / H5</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="theme-picker-wrap" title="输入任意应用主题色 Hex，自动派生按压态/浅底/深色模式与反色文字">
+          <input type="color" id="brandColorPicker" class="theme-color-input" value="#1677FF" aria-label="自定义主体色" />
+          <input type="text" id="brandHexInput" class="theme-hex-input" value="#1677FF" maxlength="7" aria-label="主体色 Hex" />
+        </div>
+        <select id="stylePresetSelect" class="style-select" title="切换项目主体风格（同步更新圆角、材质、密度与导出Token）" aria-label="切换主体风格">
+          <option value="minimal">风格：现代极简</option>
+          <option value="glass">风格：原生清透</option>
+          <option value="pro">风格：专业稳重</option>
+          <option value="soft">风格：柔和亲和</option>
+          <option value="editorial">风格：极客锐利</option>
+        </select>
+        <button class="theme-btn" id="themeToggle">🌙 深色</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" id="mainNav">
+      <button class="nav-tab active" data-tab="components">🧩 组件模拟</button>
+      <button class="nav-tab" data-tab="units">📱 单位适配</button>
+      <button class="nav-tab" data-tab="colors">🎨 色彩体系</button>
+      <button class="nav-tab" data-tab="typography">🔤 字体排版</button>
+      <button class="nav-tab" data-tab="layout">📐 间距圆角</button>
+      <button class="nav-tab" data-tab="ux">✨ 状态动效</button>
+      <button class="nav-tab" data-tab="tokens">📦 Token 导出</button>
+    </nav>
+
+    <main class="panel-container">
+      <!-- ==================== TAB 1: COMPONENTS & LIVE SIMULATOR ==================== -->
+      <section class="tab-panel active" id="tab-components">
+        <div class="section-head">
+          <h2>核心组件交互实验室 &amp; 四端真机模拟器</h2>
+          <p>可实时切换平台容器、透视 44pt 最小点击热区，并直接点击体验 Toast / Dialog / Bottom Sheet / 骨架屏</p>
+        </div>
+
+        <div class="studio-layout">
+          <div>
+            <div class="card">
+              <div class="card-title">
+                <span>1. 平台容器与热区调试</span>
+                <span class="pill">热区 ≥ 44×44pt</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px;">
+                <div class="seg" id="platformSwitch">
+                  <button class="active" data-platform="ios">iOS 灵动岛</button>
+                  <button data-platform="android">Android</button>
+                  <button data-platform="mini">微信小程序</button>
+                  <button data-platform="h5">Mobile H5</button>
+                </div>
+                <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; cursor:pointer; color:var(--text-2);">
+                  <input type="checkbox" id="touchDebugToggle" /> 透视 44pt 热区
+                </label>
+              </div>
+              <p style="font-size:12px; color:var(--text-2);">
+                切换至「微信小程序」可观察顶栏右侧 <strong>94pt 胶囊避让区</strong>；切换「Android」观察左对齐标题与手势条差异。
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>2. 浮层与反馈组件触发</span>
+                <span class="pill success">真实动效</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button class="m-btn sm primary" onclick="showPhoneToast('已复制到剪贴板 ✓')">触发 Toast</button>
+                <button class="m-btn sm secondary" onclick="togglePhoneDialog(true)">打开 Dialog 弹窗</button>
+                <button class="m-btn sm outline" onclick="togglePhoneSheet(true)">拉起 Bottom Sheet</button>
+                <button class="m-btn sm outline" id="skelBtn" onclick="togglePhoneSkel()">切换骨架屏</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                <span>3. 按钮层级与规范速查</span>
+                <span class="pill warning">同屏主按钮 ≤ 1</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <button class="m-btn primary" style="height:44px">大主按钮 44pt</button>
+                <button class="m-btn secondary" style="height:36px">次按钮 36pt</button>
+                <button class="m-btn outline sm">描边 32pt</button>
+                <button class="m-btn danger sm">危险操作</button>
+                <button class="m-btn primary sm" disabled>禁用态 40%</button>
+              </div>
+              <table class="spec-table">
+                <thead><tr><th>组件</th><th>标准尺寸</th><th>UE 关键约束</th></tr></thead>
+                <tbody>
+                  <tr><td>主行动按钮</td><td>高 44~48pt · 16pt Medium</td><td>防连点 300ms + 请求中 Loading 锁</td></tr>
+                  <tr><td>表单列表行</td><td>单行 48~52pt · 双行 68pt</td><td>就近行内报错，匹配 tel/decimal 键盘</td></tr>
+                  <tr><td>Bottom Sheet</td><td>顶部圆角 16pt · ≤ 屏高 85%</td><td>单手优先，支持遮罩/下拉关闭</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Interactive Mobile Phone -->
+          <div class="phone-wrap">
+            <div class="phone-frame" id="phoneFrame">
+              <!-- Status Bar -->
+              <div class="p-status ios" id="pStatus">
+                <span>09:41</span>
+                <div class="p-island"></div>
+                <span>5G 100%</span>
+              </div>
+
+              <!-- NavBar -->
+              <div class="p-navbar ios" id="pNavbar">
+                <div class="p-nav-left">
+                  <button class="hit-btn-icon hit-target" onclick="showPhoneToast('触发页面返回手势')" title="返回">‹</button>
+                </div>
+                <div class="p-nav-title">订单确认</div>
+                <div class="p-nav-right">
+                  <button class="hit-btn-icon hit-target p-nav-action-default" onclick="togglePhoneSheet(true)" title="更多">⋯</button>
+                  <div class="wx-capsule" title="微信原生胶囊（不可遮挡）">
+                    <span>•••</span><span class="sep"></span><span>◎</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Body -->
+              <div class="p-body" id="pBody">
+                <div id="pNormalContent">
+                  <div class="m-tabs" id="phoneTabs">
+                    <div class="m-tab active" onclick="switchPhoneTab(this, '标准配送')">标准配送</div>
+                    <div class="m-tab" onclick="switchPhoneTab(this, '门店自提')">门店自提</div>
+                    <div class="m-tab" onclick="switchPhoneTab(this, '定时达')">定时达</div>
+                  </div>
+
+                  <div class="m-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                      <span style="font-size:13px; font-weight:600;" id="deliveryTitle">标准配送 · 预计明日达</span>
+                      <span class="pill success">免运费</span>
+                    </div>
+                    <div style="font-size:12px; color:var(--text-2); margin-bottom:8px;">
+                      上海市浦东新区张江科学城 · 138****8888
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; padding-top:8px; border-top:1px solid var(--border);">
+                      <span style="font-size:12px; color:var(--text-3);">实付金额 (等宽数字)</span>
+                      <span style="font-size:20px; font-weight:700; color:var(--danger); font-variant-numeric:tabular-nums;">¥1,299.00</span>
+                    </div>
+                  </div>
+
+                  <div class="m-card">
+                    <div class="m-field">
+                      <label class="m-label">收件人手机号（输入少于11位测试校验）</label>
+                      <div class="m-input-box" id="phoneInputBox">
+                        <input id="phoneInput" type="tel" value="13800138000" placeholder="请输入11位手机号" oninput="validatePhone()" />
+                        <button class="hit-target" style="border:none;background:transparent;color:var(--text-3);cursor:pointer;padding:4px 6px;" onclick="clearPhoneInput()">✕</button>
+                      </div>
+                      <div class="m-err" id="phoneErr">请输入正确的 11 位手机号码</div>
+                    </div>
+                    <button class="m-btn primary full hit-target" id="payBtn" onclick="simulateSubmit()">立即支付 ¥1,299.00</button>
+                  </div>
+                </div>
+
+                <!-- Skeleton View -->
+                <div id="pSkelContent" style="display:none;">
+                  <div class="m-card">
+                    <div class="skel" style="height:14px; width:45%; margin-bottom:10px;"></div>
+                    <div class="skel" style="height:12px; width:88%; margin-bottom:8px;"></div>
+                    <div class="skel" style="height:12px; width:65%; margin-bottom:14px;"></div>
+                    <div class="skel" style="height:24px; width:36%;"></div>
+                  </div>
+                  <div class="m-card">
+                    <div class="skel" style="height:12px; width:50%; margin-bottom:8px;"></div>
+                    <div class="skel" style="height:38px; width:100%; margin-bottom:10px;"></div>
+                    <div class="skel" style="height:40px; width:100%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TabBar -->
+              <div class="p-tabbar" id="pTabbar">
+                <div class="p-tabbar-item active hit-target" onclick="switchTabBar(this, '首页')">
+                  <span class="ico">⌂</span><span>首页</span>
+                </div>
+                <div class="p-tabbar-item hit-target" onclick="switchTabBar(this, '分类')">
+                  <span class="ico">⊞</span><span>分类</span>
+                </div>
+                <div class="p-tabbar-item hit-target" onclick="switchTabBar(this, '消息')">
+                  <span class="ico">✉</span><span>消息</span><span class="badge">99+</span>
+                </div>
+                <div class="p-tabbar-item hit-target" onclick="switchTabBar(this, '我的')">
+                  <span class="ico">☺</span><span>我的</span>
+                </div>
+              </div>
+
+              <!-- Home Indicator -->
+              <div class="p-home-bar ios" id="pHomeBar">
+                <div class="p-home-pill"></div>
+              </div>
+
+              <!-- Overlays -->
+              <div class="p-toast" id="pToast">提示文案</div>
+
+              <div class="p-mask" id="pDialogMask" onclick="if(event.target===this) togglePhoneDialog(false)">
+                <div class="p-dialog">
+                  <div class="p-dialog-body">
+                    <div class="p-dialog-title">确认取消订单？</div>
+                    <div class="p-dialog-desc">取消后已使用的优惠券将在 5 分钟内退回您的账户。</div>
+                  </div>
+                  <div class="p-dialog-actions">
+                    <button class="cancel" onclick="togglePhoneDialog(false)">再想想</button>
+                    <button class="confirm" style="color:var(--danger)" onclick="togglePhoneDialog(false); showPhoneToast('订单已取消')">确认取消</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-sheet-mask" id="pSheetMask" onclick="if(event.target===this) togglePhoneSheet(false)">
+                <div class="p-sheet">
+                  <div class="sheet-handle"></div>
+                  <div style="font-size:14px; font-weight:600; text-align:center; margin-bottom:8px;">选择支付方式</div>
+                  <div class="sheet-item" onclick="togglePhoneSheet(false); showPhoneToast('已切换：微信支付')">
+                    <span>微信支付</span><span style="color:var(--brand); font-weight:600;">✓</span>
+                  </div>
+                  <div class="sheet-item" onclick="togglePhoneSheet(false); showPhoneToast('已切换：支付宝')">
+                    <span>支付宝</span><span style="color:var(--text-3);">›</span>
+                  </div>
+                  <div class="sheet-item" style="border-bottom:none;" onclick="togglePhoneSheet(false); showPhoneToast('已切换：Apple Pay')">
+                    <span>Apple Pay / 云闪付</span><span style="color:var(--text-3);">›</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: UNITS & SAFE AREA ==================== -->
+      <section class="tab-panel" id="tab-units">
+        <div class="section-head">
+          <h2>四端单位换算器 &amp; 安全区结构图</h2>
+          <p>统一 1x 设计稿（375×812pt），自动映射至 iOS / Android / 微信小程序 / H5 开发单位</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>实时单位换算（输入 1x 逻辑像素）</span>
+              <span class="pill" id="unitValBadge">16 pt</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; margin-bottom:14px;">
+              <input type="range" id="unitRange" min="1" max="120" value="16" style="flex:1; accent-color:var(--brand);" oninput="updateUnits(this.value)" />
+              <input type="number" id="unitNum" value="16" min="1" max="375" style="width:68px; height:32px; padding:0 8px; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-surface); color:var(--text-1); font-family:var(--font-mono);" oninput="updateUnits(this.value)" />
+            </div>
+            <div class="grid-2">
+              <div class="unit-box">
+                <div class="u-label">iOS (pt / @2x / @3x)</div>
+                <div class="u-val" id="uIos">16pt</div>
+                <div class="u-sub" id="uIosSub">@2x: 32px · @3x: 48px</div>
+              </div>
+              <div class="unit-box">
+                <div class="u-label">Android (dp / xxhdpi)</div>
+                <div class="u-val" id="uAnd">16dp</div>
+                <div class="u-sub" id="uAndSub">xhdpi: 32px · xxhdpi: 48px</div>
+              </div>
+              <div class="unit-box">
+                <div class="u-label">微信小程序 (750rpx)</div>
+                <div class="u-val" id="uRpx">32rpx</div>
+                <div class="u-sub">1pt = 2rpx（屏宽恒定 750）</div>
+              </div>
+              <div class="unit-box">
+                <div class="u-label">HTML5 (vw / rem)</div>
+                <div class="u-val" id="uVw">4.27vw</div>
+                <div class="u-sub" id="uRemSub">1rem=16px → 1.00rem</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>四端安全区与避让结构</span>
+              <div class="seg" id="safeSeg">
+                <button class="active" onclick="setSafeMode('ios', this)">iOS</button>
+                <button onclick="setSafeMode('mini', this)">小程序</button>
+                <button onclick="setSafeMode('android', this)">Android</button>
+                <button onclick="setSafeMode('h5', this)">H5</button>
+              </div>
+            </div>
+            <div class="safe-diagram">
+              <div class="safe-zone warn"><span id="szTopLabel">Status Bar（灵动岛安全区）</span><span id="szTopVal">54 ~ 59pt</span></div>
+              <div class="safe-zone brand"><span id="szNavLabel">Navigation Bar 导航栏</span><span id="szNavVal">44pt</span></div>
+              <div class="safe-zone ok">
+                <span style="font-size:13px;">Safe Content Area（安全内容区）</span>
+                <span style="font-weight:400; font-size:11px;" id="szContentNote">左右 Margin 16pt · 4列流式栅格 · 12pt Gutter</span>
+              </div>
+              <div class="safe-zone brand"><span id="szTabLabel">Tab Bar / 吸底操作栏</span><span id="szTabVal">49pt</span></div>
+              <div class="safe-zone danger" style="border-bottom:none;"><span id="szBotLabel">Home Indicator 底部安全区</span><span id="szBotVal">34pt</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: COLORS ==================== -->
+      <section class="tab-panel" id="tab-colors">
+        <div class="section-head">
+          <h2>无品牌绑定色彩体系（顶部任意取色，自动派生色阶与反色）</h2>
+          <p>采用「主题插槽 + 自动派生算法」：输入任意应用主色，自动计算按压态、深色适配与 WCAG 对比度文字色</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>应用主题插槽（自动派生）&amp; 语义功能色</span><span class="pill" id="wcagLiveBadge">WCAG 对比度</span></div>
+          <div class="grid-4" id="brandColorGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>中性色阶（文本 / 表面海拔 / 分割线）</span><span class="pill success">深色模式海拔提亮</span></div>
+          <div class="grid-4" id="neutralColorGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: TYPOGRAPHY ==================== -->
+      <section class="tab-panel" id="tab-typography">
+        <div class="section-head">
+          <h2>字体栈与 9 级字阶规范</h2>
+          <p>iOS PingFang SC / SF Pro · Android Noto Sans / Roboto · 小程序/H5 系统无衬线回退</p>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <input id="typePreviewInput" value="移动端跨端设计规范 2026 · ¥12,345.00" style="flex:1; min-width:220px; height:34px; padding:0 10px; border-radius:8px; border:1px solid var(--border-strong); background:var(--bg-fill); color:var(--text-1); font-size:13px;" oninput="renderTypography()" />
+            <div style="display:flex; align-items:center; gap:10px; background:var(--bg-fill); padding:6px 12px; border-radius:8px;">
+              <span style="font-size:11px; color:var(--text-2);">等宽数字防抖动对比:</span>
+              <span id="tickerNormal" style="font-size:14px; font-weight:700; color:var(--danger); width:72px;">00:00.00</span>
+              <span id="tickerTabular" style="font-size:14px; font-weight:700; color:var(--success); font-variant-numeric:tabular-nums; width:72px;">00:00.00</span>
+            </div>
+          </div>
+          <div id="typeScaleList"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: LAYOUT, SPACING & RADIUS ==================== -->
+      <section class="tab-panel" id="tab-layout">
+        <div class="section-head">
+          <h2>8pt 空间间距系统 &amp; 同心圆角计算器</h2>
+          <p>遵循 4pt 微调 / 8pt 基准体系；嵌套组件采用「外圆角 = 内圆角 + 内边距」消除视觉畸变</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title"><span>间距阶梯（Spacing Scale）</span><span class="pill">Base 8pt</span></div>
+            <div id="spacingList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>同心圆角实时计算器</span><span class="pill success" id="outerRadiusBadge">外圆角 = 16pt</span></div>
+            <div style="display:grid; gap:8px; margin-bottom:14px;">
+              <label style="font-size:12px; color:var(--text-2); display:flex; justify-content:space-between;">
+                <span>内圆角 (Inner Radius)</span><strong id="innerRVal">8pt</strong>
+              </label>
+              <input type="range" id="innerRRange" min="2" max="20" value="8" style="accent-color:var(--brand);" oninput="updateConcentric()" />
+              <label style="font-size:12px; color:var(--text-2); display:flex; justify-content:space-between;">
+                <span>容器内边距 (Padding)</span><strong id="padRVal">8pt</strong>
+              </label>
+              <input type="range" id="padRRange" min="4" max="20" value="8" style="accent-color:var(--brand);" oninput="updateConcentric()" />
+            </div>
+            <div class="concentric-outer" id="concentricOuter" style="padding:8px; border-radius:16px;">
+              <div class="concentric-inner" id="concentricInner" style="border-radius:8px;">
+                外圆角 16pt = 内圆角 8pt + 间距 8pt
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: UX STATES & MOTION ==================== -->
+      <section class="tab-panel" id="tab-ux">
+        <div class="section-head">
+          <h2>UE 六大页面状态 &amp; 动效曲线对比实验室</h2>
+          <p>每个业务页面交付前均需完备定义 6 类状态；弹窗遵循「入场略慢、退场干脆」原则</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>页面 6 大状态模拟</span>
+              <span class="pill">UE 完备性</span>
+            </div>
+            <div class="seg" style="margin-bottom:12px;" id="stateSeg">
+              <button class="active" onclick="setUxState('normal', this)">正常</button>
+              <button onclick="setUxState('loading', this)">骨架屏</button>
+              <button onclick="setUxState('empty', this)">空状态</button>
+              <button onclick="setUxState('error', this)">断网异常</button>
+              <button onclick="setUxState('auth', this)">无权限</button>
+              <button onclick="setUxState('extreme', this)">极限溢出</button>
+            </div>
+            <div id="uxStateViewport" style="min-height:178px; border:1px solid var(--border); border-radius:12px; background:var(--bg-page); padding:14px; display:flex; flex-direction:column; justify-content:center;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>动效时长与缓动曲线对比</span>
+              <button class="m-btn sm primary" onclick="playMotionDemo()">▶ 播放对比</button>
+            </div>
+            <div style="display:grid; gap:10px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-bottom:4px;">
+                  <span>微交互 Fast (150ms · Standard)</span><span>按钮/开关</span>
+                </div>
+                <div class="motion-track"><div class="motion-ball" id="mb1" style="transition:transform 150ms cubic-bezier(0.4,0,0.2,1)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-bottom:4px;">
+                  <span>入场 Enter (280ms · Ease-Out)</span><span>弹窗/抽屉进入</span>
+                </div>
+                <div class="motion-track"><div class="motion-ball" id="mb2" style="transition:transform 280ms cubic-bezier(0.22,1,0.36,1)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-bottom:4px;">
+                  <span>退场 Exit (200ms · Ease-In)</span><span>弹窗/抽屉收起</span>
+                </div>
+                <div class="motion-track"><div class="motion-ball" id="mb3" style="transition:transform 200ms cubic-bezier(0.4,0,1,1)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-2); margin-bottom:4px;">
+                  <span>页面转场 Page (350ms · Standard)</span><span>路由 Push/Pop</span>
+                </div>
+                <div class="motion-track"><div class="motion-ball" id="mb4" style="transition:transform 350ms cubic-bezier(0.4,0,0.2,1)"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: TOKENS EXPORT & QA CHECKLIST ==================== -->
+      <section class="tab-panel" id="tab-tokens">
+        <div class="section-head">
+          <h2>多端 Design Tokens 实时导出 &amp; 上线走查清单</h2>
+          <p>上方切换的品牌主色与深浅色模式会自动同步到下方多端代码，支持一键复制或下载</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span>Design Tokens 生成器</span>
+              <div style="display:flex; gap:6px;">
+                <button class="m-btn sm secondary" onclick="copyCurrentToken()">复制代码</button>
+                <button class="m-btn sm primary" onclick="downloadCurrentToken()">下载文件</button>
+              </div>
+            </div>
+            <div class="seg" style="margin-bottom:10px;" id="tokenFormatSeg">
+              <button class="active" onclick="setTokenFormat('css', this)">CSS / H5</button>
+              <button onclick="setTokenFormat('json', this)">W3C JSON</button>
+              <button onclick="setTokenFormat('wxss', this)">小程序 WXSS</button>
+              <button onclick="setTokenFormat('swift', this)">iOS Swift</button>
+              <button onclick="setTokenFormat('xml', this)">Android XML</button>
+            </div>
+            <pre class="code-view" id="tokenCodeView"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>上线前 UI/UE 走查清单</span>
+              <span class="pill success" id="qaProgressText">0 / 10</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="qaProgressFill"></div></div>
+            <div id="qaList" style="max-height:275px; overflow-y:auto; padding-right:4px;"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="global-toast" id="globalToast">已复制</div>
+
+  <script>
+    // ============================================================
+    // Global State & Brand-Agnostic Color Derivation Engine
+    // ============================================================
+    const styleMeta = {
+      minimal: { label: '现代极简', btnR: '8px', cardR: '12px', sheetR: '16px', pad: '16px', shadow: '0 2px 8px rgba(15,23,42,0.04)', bw: '1px', dur: '260ms' },
+      glass: { label: '原生清透', btnR: '10px', cardR: '14px', sheetR: '20px', pad: '16px', shadow: '0 6px 20px rgba(15,23,42,0.07)', bw: '1px', dur: '280ms' },
+      pro: { label: '专业稳重', btnR: '6px', cardR: '8px', sheetR: '12px', pad: '12px', shadow: 'none', bw: '1px', dur: '180ms' },
+      soft: { label: '柔和亲和', btnR: '9999px', cardR: '16px', sheetR: '22px', pad: '18px', shadow: '0 8px 24px rgba(15,23,42,0.08)', bw: '0px', dur: '300ms' },
+      editorial: { label: '极客锐利', btnR: '4px', cardR: '6px', sheetR: '10px', pad: '16px', shadow: 'none', bw: '1.5px', dur: '200ms' }
+    };
+
+    const state = {
+      theme: 'light',
+      style: 'minimal',
+      themeHex: '#1677FF',
+      derived: {},
+      tokenFormat: 'css',
+      skelOn: false,
+      motionRight: false
+    };
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    function rgbToHex(r, g, b) {
+      const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+      return '#' + [clamp(r), clamp(g), clamp(b)].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+        else if (max === g) h = ((b - r) / d + 2) / 6;
+        else h = ((r - g) / d + 4) / 6;
+      }
+      return [h * 360, s * 100, l * 100];
+    }
+    function hslToHex(h, s, l) {
+      s /= 100; l /= 100;
+      const k = n => (n + h / 30) % 12;
+      const a = s * Math.min(l, 1 - l);
+      const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+      return rgbToHex(f(0) * 255, f(8) * 255, f(4) * 255);
+    }
+    function hexToRgba(hex, alpha) {
+      const [r, g, b] = hexToRgb(hex);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+    function relLuminance(hex) {
+      const [r, g, b] = hexToRgb(hex).map(v => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    function contrastRatio(hex1, hex2) {
+      const l1 = relLuminance(hex1), l2 = relLuminance(hex2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
+    function deriveBrandPalette(baseHex) {
+      const [r, g, b] = hexToRgb(baseHex);
+      const [h, s, l] = rgbToHsl(r, g, b);
+      const lightActive = l < 18 ? hslToHex(h, s, Math.min(35, l + 12)) : hslToHex(h, Math.min(100, s + 4), Math.max(10, l - 11));
+      const darkL = l < 25 ? 88 : Math.min(72, Math.max(56, l + 12));
+      const darkS = l < 25 ? Math.min(20, s) : Math.max(20, s - 6);
+      const darkPrimary = hslToHex(h, darkS, darkL);
+      const darkActive = hslToHex(h, darkS, Math.max(38, darkL - 10));
+
+      const primary = state.theme === 'dark' ? darkPrimary : baseHex.toUpperCase();
+      const active = state.theme === 'dark' ? darkActive : lightActive;
+      const lum = relLuminance(primary);
+      const onBrand = lum > 0.36 ? '#1A1D24' : '#FFFFFF';
+      const chosenContrast = contrastRatio(primary, onBrand);
+      const wcagGrade = chosenContrast >= 7 ? 'AAA' : chosenContrast >= 4.5 ? 'AA' : chosenContrast >= 3 ? 'AA Large' : 'Low';
+      return {
+        primary,
+        active,
+        onBrand,
+        darkPrimary,
+        lightActive,
+        tint: hexToRgba(primary, state.theme === 'dark' ? 0.18 : 0.10),
+        border: hexToRgba(primary, state.theme === 'dark' ? 0.36 : 0.30),
+        contrastText: `${chosenContrast.toFixed(1)}:1 ${wcagGrade}`
+      };
+    }
+
+    function applyBrandVars() {
+      const d = deriveBrandPalette(state.themeHex);
+      state.derived = d;
+      const root = document.documentElement;
+      root.style.setProperty('--brand', d.primary);
+      root.style.setProperty('--on-brand', d.onBrand);
+      root.style.setProperty('--brand-active', d.active);
+      root.style.setProperty('--brand-tint', d.tint);
+      root.style.setProperty('--brand-border', d.border);
+      document.getElementById('brandColorPicker').value = state.themeHex;
+      document.getElementById('brandHexInput').value = state.themeHex.toUpperCase();
+      const wcagEl = document.getElementById('wcagLiveBadge');
+      if (wcagEl) wcagEl.textContent = `主色反字对比度 ${d.contrastText}`;
+      renderColors();
+      renderTokens();
+    }
+
+    function setCustomBrandHex(hex, notify) {
+      if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+      state.themeHex = hex.toUpperCase();
+      applyBrandVars();
+      if (notify) showGlobalToast(`已注入应用主题色 ${state.themeHex}（反字 ${state.derived.onBrand}）`);
+    }
+
+    // Global Toast
+    let toastTimer = null;
+    function showGlobalToast(msg) {
+      const el = document.getElementById('globalToast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showGlobalToast(`已复制 ${label || text}`)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showGlobalToast(`已复制 ${label || ''}`);
+    }
+
+    // Theme, Style & Custom Brand Picker Listeners
+    document.getElementById('themeToggle').addEventListener('click', function () {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      this.textContent = state.theme === 'dark' ? '☀️ 浅色' : '🌙 深色';
+      applyBrandVars();
+    });
+
+    document.getElementById('stylePresetSelect').addEventListener('change', function () {
+      state.style = this.value;
+      document.documentElement.setAttribute('data-style', state.style);
+      renderTokens();
+      showGlobalToast(`主体风格已切换：${styleMeta[state.style].label}`);
+    });
+
+    document.getElementById('brandColorPicker').addEventListener('input', function () {
+      setCustomBrandHex(this.value, false);
+    });
+    document.getElementById('brandHexInput').addEventListener('change', function () {
+      let v = this.value.trim();
+      if (!v.startsWith('#')) v = '#' + v;
+      if (/^#[0-9A-Fa-f]{6}$/.test(v)) setCustomBrandHex(v, true);
+      else this.value = state.themeHex;
+    });
+
+    // Main Tabs
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', function () {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById('tab-' + this.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ============================================================
+    // Phone Simulator Interactions
+    // ============================================================
+    document.querySelectorAll('#platformSwitch button').forEach(btn => {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#platformSwitch button').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        const p = this.dataset.platform;
+        document.getElementById('pStatus').className = 'p-status ' + p;
+        document.getElementById('pNavbar').className = 'p-navbar ' + p;
+        document.getElementById('pHomeBar').className = 'p-home-bar ' + p;
+      });
+    });
+
+    document.getElementById('touchDebugToggle').addEventListener('change', function () {
+      document.getElementById('phoneFrame').classList.toggle('touch-debug', this.checked);
+    });
+
+    let pToastTimer = null;
+    function showPhoneToast(msg) {
+      const el = document.getElementById('pToast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(pToastTimer);
+      pToastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    function togglePhoneDialog(show) {
+      document.getElementById('pDialogMask').classList.toggle('show', show);
+    }
+    function togglePhoneSheet(show) {
+      document.getElementById('pSheetMask').classList.toggle('show', show);
+    }
+    function togglePhoneSkel() {
+      state.skelOn = !state.skelOn;
+      document.getElementById('pNormalContent').style.display = state.skelOn ? 'none' : 'block';
+      document.getElementById('pSkelContent').style.display = state.skelOn ? 'block' : 'none';
+      document.getElementById('skelBtn').textContent = state.skelOn ? '恢复真实内容' : '切换骨架屏';
+    }
+
+    function switchPhoneTab(el, label) {
+      document.querySelectorAll('#phoneTabs .m-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      const map = {
+        '标准配送': '标准配送 · 预计明日达',
+        '门店自提': '门店自提 · 2小时后可取',
+        '定时达': '定时达 · 今日 18:00-20:00'
+      };
+      document.getElementById('deliveryTitle').textContent = map[label];
+    }
+
+    function switchTabBar(el, name) {
+      document.querySelectorAll('#pTabbar .p-tabbar-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+      showPhoneToast(`切换 Tab：${name}`);
+    }
+
+    function validatePhone() {
+      const val = document.getElementById('phoneInput').value.trim();
+      const ok = /^1\d{10}$/.test(val);
+      document.getElementById('phoneInputBox').classList.toggle('error', !ok);
+      document.getElementById('phoneErr').classList.toggle('show', !ok);
+      return ok;
+    }
+    function clearPhoneInput() {
+      const inp = document.getElementById('phoneInput');
+      inp.value = '';
+      inp.focus();
+      validatePhone();
+    }
+    function simulateSubmit() {
+      if (!validatePhone()) {
+        showPhoneToast('请先修正表单错误');
+        return;
+      }
+      const btn = document.getElementById('payBtn');
+      btn.disabled = true;
+      btn.textContent = '支付处理中...（防连点锁）';
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = '立即支付 ¥1,299.00';
+        showPhoneToast('支付成功 ✓');
+      }, 1100);
+    }
+
+    // ============================================================
+    // Unit Converter & Safe Area
+    // ============================================================
+    function updateUnits(v) {
+      const val = Math.max(1, Math.min(375, Number(v) || 16));
+      document.getElementById('unitRange').value = Math.min(120, val);
+      document.getElementById('unitNum').value = val;
+      document.getElementById('unitValBadge').textContent = `${val} pt`;
+      document.getElementById('uIos').textContent = `${val}pt`;
+      document.getElementById('uIosSub').textContent = `@2x: ${val * 2}px · @3x: ${val * 3}px`;
+      document.getElementById('uAnd').textContent = `${val}dp`;
+      document.getElementById('uAndSub').textContent = `xhdpi: ${val * 2}px · xxhdpi: ${val * 3}px`;
+      document.getElementById('uRpx').textContent = `${val * 2}rpx`;
+      document.getElementById('uVw').textContent = `${(val / 3.75).toFixed(2)}vw`;
+      document.getElementById('uRemSub').textContent = `1rem=16px → ${(val / 16).toFixed(2)}rem`;
+    }
+
+    const safeModes = {
+      ios: ['Status Bar（刘海/灵动岛）', '44 ~ 59pt', 'Navigation Bar（居中标题）', '44pt', '左右 Margin 16pt · 4列栅格 · 12pt Gutter', 'Tab Bar / 吸底栏', '49pt', 'Home Indicator 底部安全区', '34pt'],
+      mini: ['Status Bar（getWindowInfo 动态获取）', '44 ~ 54px', '自定义顶栏（右侧强制避让胶囊 94pt）', '44px + 胶囊居中', '严禁在右上角 94×32pt 胶囊区放置按钮', '原生/自定义 TabBar', '50px', '底部安全区（safeArea.bottom）', '34px / 0px'],
+      android: ['Status Bar（沉浸式透明状态栏）', '24 ~ 36dp', 'Top App Bar（标题靠左）', '48 ~ 56dp', '左右 Margin 16dp · 最小热区 48×48dp', 'Bottom Navigation', '52 ~ 56dp', '全面屏手势条 / 三大金刚', '16 ~ 24dp / 48dp'],
+      h5: ['env(safe-area-inset-top)', '动态读取', 'H5 导航栏（微信内可隐藏）', '44px', '推荐 max-width: 480px 居中防大屏拉伸', '吸底栏 / TabBar', '50px', 'env(safe-area-inset-bottom)', '动态适配']
+    };
+    function setSafeMode(mode, btn) {
+      document.querySelectorAll('#safeSeg button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const d = safeModes[mode];
+      ['szTopLabel','szTopVal','szNavLabel','szNavVal','szContentNote','szTabLabel','szTabVal','szBotLabel','szBotVal']
+        .forEach((id, i) => document.getElementById(id).textContent = d[i]);
+    }
+
+    // ============================================================
+    // Colors
+    // ============================================================
+    function renderColors() {
+      const dark = state.theme === 'dark';
+      const d = state.derived;
+
+      const brandItems = [
+        { name: '主题主色 (Slot)', token: '--theme-brand', val: d.primary, fg: d.onBrand, wcag: d.contrastText },
+        { name: '主色反字 (Auto)', token: '--theme-on-brand', val: d.onBrand, fg: d.onBrand === '#FFFFFF' ? '#1A1D24' : '#FFFFFF', wcag: 'WCAG' },
+        { name: '主题按压态 (Auto)', token: '--color-brand-active', val: d.active, fg: d.onBrand, wcag: 'Active' },
+        { name: '主题浅底 (Auto)', token: '--color-brand-tint', val: d.tint, fg: d.primary, wcag: 'Tint' },
+        { name: '成功 Success', token: '--color-success', val: dark ? '#1FC98E' : '#00B578', fg: '#fff', wcag: '语义' },
+        { name: '警告 Warning', token: '--color-warning', val: dark ? '#FFA340' : '#FF8F1F', fg: '#fff', wcag: '语义' },
+        { name: '危险 Danger', token: '--color-danger', val: dark ? '#FF525F' : '#FF3141', fg: '#fff', wcag: '语义' }
+      ];
+
+      const neutralItems = [
+        { name: '主文本 Primary', token: '--color-text-primary', val: dark ? '#F2F4F8' : '#1A1D24', fg: dark ? '#111' : '#fff', wcag: '15:1' },
+        { name: '次文本 Secondary', token: '--color-text-secondary', val: dark ? '#A6AEBE' : '#5C6270', fg: dark ? '#111' : '#fff', wcag: '5.7:1' },
+        { name: '辅助文本 Tertiary', token: '--color-text-tertiary', val: dark ? '#6F7788' : '#8C93A3', fg: '#fff', wcag: 'Hint' },
+        { name: 'L0 页面底色', token: '--color-bg-page', val: dark ? '#0D0E11' : '#F5F6F8', fg: dark ? '#fff' : '#333', wcag: 'L0' },
+        { name: 'L1 卡片背景', token: '--color-bg-surface', val: dark ? '#181A20' : '#FFFFFF', fg: dark ? '#fff' : '#333', wcag: 'L1' },
+        { name: 'L4 浮层背景', token: '--color-bg-elevated', val: dark ? '#23262F' : '#FFFFFF', fg: dark ? '#fff' : '#333', wcag: 'L4' },
+        { name: '填充/骨架底色', token: '--color-bg-fill', val: dark ? '#252832' : '#F0F2F5', fg: dark ? '#fff' : '#333', wcag: 'Fill' },
+        { name: '分割线 Divider', token: '--color-border-divider', val: dark ? '#2B2F3A' : '#EBEDF0', fg: dark ? '#fff' : '#333', wcag: '0.5pt' }
+      ];
+
+      const makeHtml = arr => arr.map(c => `
+        <div class="swatch" onclick="copyText('${c.val}', '${c.name} ${c.val}')">
+          <div class="swatch-color" style="background:${c.val}; color:${c.fg};">
+            <span>${c.wcag}</span><span>点击复制</span>
+          </div>
+          <div class="swatch-info">
+            <div class="swatch-name">${c.name}</div>
+            <div class="swatch-code">${c.val}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('brandColorGrid').innerHTML = makeHtml(brandItems);
+      document.getElementById('neutralColorGrid').innerHTML = makeHtml(neutralItems);
+    }
+
+    // ============================================================
+    // Typography
+    // ============================================================
+    const typeSpecs = [
+      { token: 'Display', size: 32, lh: 40, weight: 700, use: '核心金额 / 数据看板' },
+      { token: 'H1 大标题', size: 24, lh: 32, weight: 600, use: '页面大标题 Large Title' },
+      { token: 'H2 二级标题', size: 20, lh: 28, weight: 600, use: '结果页主标题' },
+      { token: 'Title Lg', size: 17, lh: 24, weight: 600, use: '导航栏 / 弹窗标题' },
+      { token: 'Title Md', size: 16, lh: 22, weight: 500, use: '卡片标题 / 大按钮' },
+      { token: 'Body 正文', size: 15, lh: 22, weight: 400, use: '正文内容阅读' },
+      { token: 'Sub 辅助', size: 13, lh: 18, weight: 400, use: '副标题 / 表单说明' },
+      { token: 'Caption 标签', size: 12, lh: 16, weight: 400, use: '时间戳 / 状态标签' },
+      { token: 'Micro 极小', size: 11, lh: 14, weight: 500, use: 'TabBar / 角标（≥10pt）' }
+    ];
+
+    function renderTypography() {
+      const txt = document.getElementById('typePreviewInput').value || '移动端跨端设计规范 2026';
+      document.getElementById('typeScaleList').innerHTML = typeSpecs.map(t => `
+        <div class="type-row">
+          <div>
+            <div style="font-weight:600; font-size:12px;">${t.token}</div>
+            <div class="type-meta">${t.size}pt / LH ${t.lh} · W${t.weight}</div>
+          </div>
+          <div style="font-size:${t.size}px; line-height:${t.lh}px; font-weight:${t.weight}; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${txt}</div>
+          <div style="font-size:11px; color:var(--text-3);">${t.use}</div>
+        </div>
+      `).join('');
+    }
+
+    // Tabular-nums live ticker
+    let tick = 0;
+    setInterval(() => {
+      tick += 7;
+      const s = String(Math.floor(tick / 100) % 60).padStart(2, '0');
+      const ms = String(tick % 100).padStart(2, '0');
+      const m = String(Math.floor(tick / 6000) % 60).padStart(2, '0');
+      const str = `${m}:${s}.${ms}`;
+      const a = document.getElementById('tickerNormal');
+      const b = document.getElementById('tickerTabular');
+      if (a && b) { a.textContent = str; b.textContent = str; }
+    }, 90);
+
+    // ============================================================
+    // Spacing & Concentric Radius
+    // ============================================================
+    const spacings = [
+      { k: 'space-1', v: 4, u: '图文微距 / 标签内边距' },
+      { k: 'space-2', v: 8, u: '相邻控件 / 图标文字间距' },
+      { k: 'space-3', v: 12, u: '卡片间距 / 栅格 Gutter' },
+      { k: 'space-4', v: 16, u: '页面标准 Margin / 卡片 Padding' },
+      { k: 'space-5', v: 20, u: '弹窗内边距 / 区块留白' },
+      { k: 'space-6', v: 24, u: '大模块分区垂直间距' },
+      { k: 'space-8', v: 32, u: '页面底部安全留白' }
+    ];
+    document.getElementById('spacingList').innerHTML = spacings.map(s => `
+      <div class="space-row">
+        <span style="font-family:var(--font-mono); font-size:12px; font-weight:600;">${s.k}</span>
+        <span style="font-family:var(--font-mono); font-size:12px; color:var(--brand);">${s.v}pt</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="space-bar" style="width:${s.v * 4}px;"></div>
+          <span style="font-size:11px; color:var(--text-3);">${s.u}</span>
+        </div>
+      </div>
+    `).join('');
+
+    function updateConcentric() {
+      const inner = Number(document.getElementById('innerRRange').value);
+      const pad = Number(document.getElementById('padRRange').value);
+      const outer = inner + pad;
+      document.getElementById('innerRVal').textContent = `${inner}pt`;
+      document.getElementById('padRVal').textContent = `${pad}pt`;
+      document.getElementById('outerRadiusBadge').textContent = `外圆角 = ${outer}pt`;
+      const oEl = document.getElementById('concentricOuter');
+      const iEl = document.getElementById('concentricInner');
+      oEl.style.padding = `${pad}px`;
+      oEl.style.borderRadius = `${outer}px`;
+      iEl.style.borderRadius = `${inner}px`;
+      iEl.textContent = `外圆角 ${outer}pt = 内圆角 ${inner}pt + 间距 ${pad}pt`;
+    }
+
+    // ============================================================
+    // UX 6 States & Motion
+    // ============================================================
+    const uxStatesHtml = {
+      normal: `
+        <div class="m-card" style="margin:0;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <strong>星巴克电子礼品卡</strong><span class="pill success">可用</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-2); margin-bottom:8px;">有效期至 2026-12-31 · 余额 ¥200.00</div>
+          <button class="m-btn sm primary" onclick="showGlobalToast('核销码已展示')">立即使用</button>
+        </div>`,
+      loading: `
+        <div class="m-card" style="margin:0;">
+          <div class="skel" style="height:15px; width:48%; margin-bottom:10px;"></div>
+          <div class="skel" style="height:12px; width:82%; margin-bottom:12px;"></div>
+          <div class="skel" style="height:30px; width:92px;"></div>
+        </div>`,
+      empty: `
+        <div style="text-align:center; padding:10px;">
+          <div style="font-size:28px; margin-bottom:4px;">📭</div>
+          <div style="font-size:14px; font-weight:600; margin-bottom:4px;">暂无可用卡券</div>
+          <div style="font-size:12px; color:var(--text-3); margin-bottom:10px;">参与会员活动即可领取专属优惠</div>
+          <button class="m-btn sm primary" onclick="showGlobalToast('跳转至领券中心')">去逛逛</button>
+        </div>`,
+      error: `
+        <div style="text-align:center; padding:10px;">
+          <div style="font-size:28px; margin-bottom:4px;">📡</div>
+          <div style="font-size:14px; font-weight:600; margin-bottom:4px;">网络开小差了</div>
+          <div style="font-size:12px; color:var(--text-3); margin-bottom:10px;">请检查您的网络连接后重试</div>
+          <button class="m-btn sm outline" onclick="showGlobalToast('正在重新加载...')">点击重试</button>
+        </div>`,
+      auth: `
+        <div style="text-align:center; padding:10px;">
+          <div style="font-size:28px; margin-bottom:4px;">🔒</div>
+          <div style="font-size:14px; font-weight:600; margin-bottom:4px;">需要开启定位权限</div>
+          <div style="font-size:12px; color:var(--text-3); margin-bottom:10px;">用于为您推荐附近 3km 内的自提门店</div>
+          <div style="display:flex; justify-content:center; gap:8px;">
+            <button class="m-btn sm outline" onclick="showGlobalToast('已手动选择城市')">手动选择</button>
+            <button class="m-btn sm primary" onclick="showGlobalToast('跳转系统权限设置')">去开启</button>
+          </div>
+        </div>`,
+      extreme: `
+        <div class="m-card" style="margin:0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0;">超长测试昵称测试超长文本截断溢出极限边界验证用户_2026</strong>
+            <span class="pill danger" style="flex-shrink:0;">99+</span>
+          </div>
+          <div style="font-size:12px; color:var(--text-2); display:flex; justify-content:space-between;">
+            <span>极限金额不换行验证</span>
+            <strong style="color:var(--danger); font-variant-numeric:tabular-nums;">¥99,888,776.50</strong>
+          </div>
+        </div>`
+    };
+    function setUxState(key, btn) {
+      if (btn) {
+        document.querySelectorAll('#stateSeg button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      document.getElementById('uxStateViewport').innerHTML = uxStatesHtml[key];
+    }
+
+    function playMotionDemo() {
+      state.motionRight = !state.motionRight;
+      ['mb1', 'mb2', 'mb3', 'mb4'].forEach(id => {
+        document.getElementById(id).classList.toggle('go', state.motionRight);
+      });
+    }
+
+    // ============================================================
+    // Multi-Format Token Generator & QA Checklist
+    // ============================================================
+    function generateTokenCode() {
+      const dark = state.theme === 'dark';
+      const d = state.derived;
+      const sm = styleMeta[state.style];
+      const p = d.primary;
+      const bgPage = dark ? '#0D0E11' : '#F5F6F8';
+      const bgSurf = dark ? '#181A20' : '#FFFFFF';
+      const txt1 = dark ? '#F2F4F8' : '#1A1D24';
+      const txt2 = dark ? '#A6AEBE' : '#5C6270';
+
+      if (state.tokenFormat === 'css') {
+        return `/* Adaptive Mobile Tokens (Color: ${state.themeHex} · Style: ${sm.label}/${state.style} · ${dark ? 'Dark' : 'Light'}) */
+:root {
+  /* 1. App Theme Color & Style Slots */
+  --theme-brand: ${p};
+  --theme-on-brand: ${d.onBrand};
+  --style-radius-btn: ${sm.btnR};
+  --style-radius-card: ${sm.cardR};
+  --style-radius-sheet: ${sm.sheetR};
+  --style-card-padding: ${sm.pad};
+  --style-card-border-width: ${sm.bw};
+  --style-card-shadow: ${sm.shadow};
+  --style-duration-enter: ${sm.dur};
+
+  /* 2. Derived Brand & Neutral Tokens */
+  --color-brand-active: ${d.active};
+  --color-brand-tint: ${d.tint};
+  --color-text-primary: ${txt1};
+  --color-text-secondary: ${txt2};
+  --color-bg-page: ${bgPage};
+  --color-bg-surface: ${bgSurf};
+  --touch-target-min: 44px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}`;
+      }
+      if (state.tokenFormat === 'json') {
+        return JSON.stringify({
+          mode: state.theme,
+          themeProfile: { brandPrimary: state.themeHex, derivedPrimary: p, onBrand: d.onBrand, stylePreset: state.style },
+          styleTokens: { radiusBtn: sm.btnR, radiusCard: sm.cardR, radiusSheet: sm.sheetR, cardPadding: sm.pad, cardBorderWidth: sm.bw, cardShadow: sm.shadow, durationEnter: sm.dur },
+          color: {
+            brand: { primary: p, onBrand: d.onBrand, active: d.active, tint: d.tint },
+            text: { primary: txt1, secondary: txt2 },
+            bg: { page: bgPage, surface: bgSurf }
+          }
+        }, null, 2);
+      }
+      if (state.tokenFormat === 'wxss') {
+        const toRpx = v => v === '9999px' ? '9999rpx' : `${parseInt(v, 10) * 2}rpx`;
+        return `/* 微信小程序 app.wxss 可插拔主题+风格 Tokens (${sm.label}) */
+page {
+  --theme-brand: ${p};
+  --theme-on-brand: ${d.onBrand};
+  --theme-brand-active: ${d.active};
+  --radius-btn: ${toRpx(sm.btnR)};
+  --radius-card: ${toRpx(sm.cardR)};
+  --card-padding: ${toRpx(sm.pad)};
+  --text-primary: ${txt1};
+  --bg-page: ${bgPage};
+  --bg-surface: ${bgSurf};
+  --capsule-reserve: 188rpx;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}`;
+      }
+      if (state.tokenFormat === 'swift') {
+        return `// iOS SwiftUI Themeable & Styleable AppTheme.swift (${sm.label})
+import SwiftUI
+
+struct AppTheme {
+    var styleName: String   = "${state.style}"
+    var brandPrimary: Color = Color(hex: "${p}")
+    var onBrand: Color      = Color(hex: "${d.onBrand}")
+    var brandActive: Color  = Color(hex: "${d.active}")
+    var textPrimary: Color  = Color(hex: "${txt1}")
+    var bgPage: Color       = Color(hex: "${bgPage}")
+    var bgSurface: Color    = Color(hex: "${bgSurf}")
+
+    var buttonRadius: CGFloat = ${parseInt(sm.btnR, 10)}
+    var cardRadius: CGFloat   = ${parseInt(sm.cardR, 10)}
+    var cardPadding: CGFloat  = ${parseInt(sm.pad, 10)}
+    let minTouchTarget: CGFloat = 44
+}`;
+      }
+      return `<!-- Android res/values/tokens.xml (${sm.label}) -->
+<resources>
+    <color name="theme_brand">${p}</color>
+    <color name="theme_on_brand">${d.onBrand}</color>
+    <color name="theme_brand_active">${d.active}</color>
+    <color name="text_primary">${txt1}</color>
+    <color name="bg_page">${bgPage}</color>
+    <color name="bg_surface">${bgSurf}</color>
+    <dimen name="btn_radius">${parseInt(sm.btnR, 10)}dp</dimen>
+    <dimen name="card_radius">${parseInt(sm.cardR, 10)}dp</dimen>
+    <dimen name="card_padding">${parseInt(sm.pad, 10)}dp</dimen>
+    <dimen name="min_touch_target">48dp</dimen>
+</resources>`;
+    }
+
+    function setTokenFormat(fmt, btn) {
+      state.tokenFormat = fmt;
+      document.querySelectorAll('#tokenFormatSeg button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTokens();
+    }
+    function renderTokens() {
+      document.getElementById('tokenCodeView').textContent = generateTokenCode();
+    }
+    function copyCurrentToken() {
+      copyText(generateTokenCode(), `${state.tokenFormat.toUpperCase()} Tokens`);
+    }
+    function downloadCurrentToken() {
+      const extMap = { css: 'css', json: 'json', wxss: 'wxss', swift: 'swift', xml: 'xml' };
+      const blob = new Blob([generateTokenCode()], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `mobile-design-tokens.${extMap[state.tokenFormat]}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showGlobalToast(`已导出 mobile-design-tokens.${extMap[state.tokenFormat]}`);
+    }
+
+    // QA Checklist
+    const qaItems = [
+      '安全区：灵动岛、Home Indicator 与 Android 手势条未遮挡核心按钮',
+      '小程序胶囊：自定义导航栏与右上角 94pt 胶囊垂直居中且无重叠',
+      '点击热区：返回、关闭、复选框等所有可点击热区 ≥ 44×44pt',
+      '1px 细线：高清屏下列表分割线使用 0.5pt / scaleY(0.5)，未发粗',
+      '键盘避让：软键盘弹起时输入框与提交按钮自动上推不被遮挡',
+      '防连点保护：提交/支付按钮具备防抖或 Loading 禁用锁',
+      '极限文本：超长昵称、多行标题、千万级金额正常截断或等宽对齐',
+      '物理返回：Android 侧滑/返回键优先关闭弹窗/抽屉而非直接退出',
+      '状态完备：首屏骨架屏、空状态、断网重试、无权限引导均已实现',
+      '深色与字号：深色模式无黑字黑底，系统大字模式下布局未错位'
+    ];
+    function initQA() {
+      document.getElementById('qaList').innerHTML = qaItems.map((txt, idx) => `
+        <label class="qa-item" id="qa-${idx}">
+          <input type="checkbox" onchange="toggleQA(${idx}, this.checked)" />
+          <span class="qa-text" style="font-size:12px;">${idx + 1}. ${txt}</span>
+        </label>
+      `).join('');
+    }
+    function toggleQA(idx, checked) {
+      document.getElementById(`qa-${idx}`).classList.toggle('checked', checked);
+      const total = qaItems.length;
+      const done = document.querySelectorAll('#qaList input:checked').length;
+      document.getElementById('qaProgressText').textContent = `${done} / ${total}`;
+      document.getElementById('qaProgressFill').style.width = `${(done / total) * 100}%`;
+    }
+
+    // Init All
+    applyBrandVars();
+    renderTypography();
+    updateUnits(16);
+    updateConcentric();
+    setUxState('normal');
+    initQA();
+  </script>
+</body>
+</html>

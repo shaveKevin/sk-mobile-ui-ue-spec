@@ -1,0 +1,187 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "meta": {
+    "name": "Mobile Cross-Platform Adaptive Theme & Style Design Tokens",
+    "version": "1.2.0",
+    "architecture": "Adaptive Theme Color Slot + 5-Dimension Style Profile -> Semantic -> Platform",
+    "baseCanvas": "375x812pt (1x)",
+    "platforms": ["iOS", "Android", "MiniProgram", "H5"]
+  },
+  "themeSlot": {
+    "$description": "按项目主体动态配置主体色与主体风格预设（可独立微调任意维度）",
+    "brandPrimary": { "$value": "{app.theme.primary}", "$default": "#1677FF", "$type": "color" },
+    "stylePreset": { "$value": "{app.theme.style}", "$default": "minimal", "$enum": ["minimal", "glass", "pro", "soft", "editorial"] },
+    "derivationRules": {
+      "brandActive": "Lighten/Darken brandPrimary by -11% L (按压反馈态)",
+      "brandTintLight": "brandPrimary @ 10% alpha",
+      "brandTintDark": "brandDark @ 18% alpha",
+      "brandDark": "Lift lightness into [56%, 72%] & soften saturation for Dark Mode",
+      "onBrand": "Perceptual luminance check: L > 0.36 ? '#1A1D24' : '#FFFFFF'"
+    }
+  },
+  "styleProfiles": {
+    "minimal": {
+      "$description": "现代极简（通用效率/SaaS/工具）：灰底白卡 + 细线，平衡圆角",
+      "radiusBtn": "8px",
+      "radiusCard": "12px",
+      "radiusSheet": "16px",
+      "cardPadding": "16px",
+      "cardBorderWidth": "1px",
+      "cardShadowLight": "0 2px 8px rgba(15, 23, 42, 0.04)",
+      "navBackdrop": "none",
+      "durationEnter": "260ms",
+      "easingEnter": "cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "glass": {
+      "$description": "原生清透（iOS 原生感/影音/系统工具）：顶底栏毛玻璃 + 柔和圆角",
+      "radiusBtn": "10px",
+      "radiusCard": "14px",
+      "radiusSheet": "20px",
+      "cardPadding": "16px",
+      "cardBorderWidth": "1px",
+      "cardShadowLight": "0 6px 20px rgba(15, 23, 42, 0.07)",
+      "navBackdrop": "saturate(180%) blur(18px)",
+      "durationEnter": "280ms",
+      "easingEnter": "cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "pro": {
+      "$description": "专业稳重（金融/交易/数据/B端）：利落小圆角 + 清晰描边 + 紧凑高效",
+      "radiusBtn": "6px",
+      "radiusCard": "8px",
+      "radiusSheet": "12px",
+      "cardPadding": "12px",
+      "cardBorderWidth": "1px",
+      "cardShadowLight": "none",
+      "navBackdrop": "none",
+      "durationEnter": "180ms",
+      "easingEnter": "cubic-bezier(0.4, 0, 0.2, 1)"
+    },
+    "soft": {
+      "$description": "柔和亲和（消费电商/生活服务/社交/健康）：胶囊主钮 + 柔影大圆角 + 舒展留白",
+      "radiusBtn": "9999px",
+      "radiusCard": "16px",
+      "radiusSheet": "22px",
+      "cardPadding": "18px",
+      "cardBorderWidth": "0px",
+      "cardShadowLight": "0 8px 24px rgba(15, 23, 42, 0.08)",
+      "navBackdrop": "none",
+      "durationEnter": "300ms",
+      "easingEnter": "cubic-bezier(0.18, 0.89, 0.32, 1.12)"
+    },
+    "editorial": {
+      "$description": "极客锐利（内容阅读/创意/极客工具）：锐利小圆角 + 高对比清晰边框",
+      "radiusBtn": "4px",
+      "radiusCard": "6px",
+      "radiusSheet": "10px",
+      "cardPadding": "16px",
+      "cardBorderWidth": "1.5px",
+      "cardShadowLight": "none",
+      "navBackdrop": "none",
+      "durationEnter": "200ms",
+      "easingEnter": "cubic-bezier(0.4, 0, 0.2, 1)"
+    }
+  },
+  "color": {
+    "light": {
+      "brand": {
+        "primary": { "$value": "{themeSlot.brandPrimary}", "$type": "color" },
+        "onBrand": { "$value": "#FFFFFF", "$type": "color" },
+        "active": { "$value": "{derived.brandActive}", "$type": "color" },
+        "tint": { "$value": "{derived.brandTintLight}", "$type": "color" }
+      },
+      "semantic": {
+        "success": { "$value": "#00B578", "$type": "color" },
+        "warning": { "$value": "#FF8F1F", "$type": "color" },
+        "danger": { "$value": "#FF3141", "$type": "color" },
+        "info": { "$value": "{themeSlot.brandPrimary}", "$type": "color" }
+      },
+      "text": {
+        "primary": { "$value": "#1A1D24", "$type": "color" },
+        "secondary": { "$value": "#5C6270", "$type": "color" },
+        "tertiary": { "$value": "#8C93A3", "$type": "color" },
+        "disabled": { "$value": "#B8BEC9", "$type": "color" }
+      },
+      "bg": {
+        "page": { "$value": "#F5F6F8", "$type": "color" },
+        "surface": { "$value": "#FFFFFF", "$type": "color" },
+        "elevated": { "$value": "#FFFFFF", "$type": "color" },
+        "fill": { "$value": "#F0F2F5", "$type": "color" },
+        "mask": { "$value": "rgba(0, 0, 0, 0.55)", "$type": "color" }
+      },
+      "border": {
+        "divider": { "$value": "#EBEDF0", "$type": "color" },
+        "strong": { "$value": "#D0D5DD", "$type": "color" }
+      }
+    },
+    "dark": {
+      "brand": {
+        "primary": { "$value": "{derived.brandDark}", "$type": "color" },
+        "onBrand": { "$value": "#FFFFFF", "$type": "color" },
+        "active": { "$value": "{derived.brandDarkActive}", "$type": "color" },
+        "tint": { "$value": "{derived.brandTintDark}", "$type": "color" }
+      },
+      "semantic": {
+        "success": { "$value": "#1FC98E", "$type": "color" },
+        "warning": { "$value": "#FFA340", "$type": "color" },
+        "danger": { "$value": "#FF525F", "$type": "color" },
+        "info": { "$value": "{derived.brandDark}", "$type": "color" }
+      },
+      "text": {
+        "primary": { "$value": "#F2F4F8", "$type": "color" },
+        "secondary": { "$value": "#A6AEBE", "$type": "color" },
+        "tertiary": { "$value": "#6F7788", "$type": "color" },
+        "disabled": { "$value": "#4A505E", "$type": "color" }
+      },
+      "bg": {
+        "page": { "$value": "#0D0E11", "$type": "color" },
+        "surface": { "$value": "#181A20", "$type": "color" },
+        "elevated": { "$value": "#23262F", "$type": "color" },
+        "fill": { "$value": "#252832", "$type": "color" },
+        "mask": { "$value": "rgba(0, 0, 0, 0.72)", "$type": "color" }
+      },
+      "border": {
+        "divider": { "$value": "#2B2F3A", "$type": "color" },
+        "strong": { "$value": "#3A404F", "$type": "color" }
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "sans": {
+        "$value": "-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', 'Noto Sans CJK SC', Roboto, sans-serif",
+        "$type": "fontFamily"
+      },
+      "mono": {
+        "$value": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+        "$type": "fontFamily"
+      }
+    },
+    "scale": {
+      "display": { "fontSize": "32px", "lineHeight": "40px", "fontWeight": 700 },
+      "h1": { "fontSize": "24px", "lineHeight": "32px", "fontWeight": 600 },
+      "h2": { "fontSize": "20px", "lineHeight": "28px", "fontWeight": 600 },
+      "titleLg": { "fontSize": "17px", "lineHeight": "24px", "fontWeight": 600 },
+      "titleMd": { "fontSize": "16px", "lineHeight": "22px", "fontWeight": 500 },
+      "body": { "fontSize": "15px", "lineHeight": "22px", "fontWeight": 400 },
+      "sub": { "fontSize": "13px", "lineHeight": "18px", "fontWeight": 400 },
+      "caption": { "fontSize": "12px", "lineHeight": "16px", "fontWeight": 400 },
+      "micro": { "fontSize": "11px", "lineHeight": "14px", "fontWeight": 500 }
+    }
+  },
+  "spacing": {
+    "1": { "$value": "4px", "$type": "dimension" },
+    "2": { "$value": "8px", "$type": "dimension" },
+    "3": { "$value": "12px", "$type": "dimension" },
+    "4": { "$value": "16px", "$type": "dimension" },
+    "5": { "$value": "20px", "$type": "dimension" },
+    "6": { "$value": "24px", "$type": "dimension" },
+    "8": { "$value": "32px", "$type": "dimension" }
+  },
+  "platform": {
+    "touchTargetMin": { "ios": "44pt", "android": "48dp", "miniprogram": "88rpx", "h5": "44px" },
+    "navBarHeight": { "ios": "44pt", "android": "48dp", "miniprogram": "44px (capsule aligned)", "h5": "44px" },
+    "tabBarHeight": { "ios": "49pt", "android": "52dp", "miniprogram": "50px", "h5": "50px" },
+    "safeAreaBottom": { "ios": "34pt", "android": "16dp", "miniprogram": "34px (iPhone X+)", "h5": "env(safe-area-inset-bottom)" },
+    "miniprogramCapsuleReserve": "94pt (188rpx)"
+  }
+}
