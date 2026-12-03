@@ -1,13 +1,20 @@
 # mobile-ui-ue-spec
 
+<p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
+
 ![mobile-ui-ue-spec hero showcase](assets/hero-banner.png)
 
 <p align="center">
   <img src="https://img.shields.io/badge/Agent%20Skill-Open%20Spec-1677FF?style=flat-square" alt="Agent Skill" />
   <img src="https://img.shields.io/badge/Platforms-iOS%20%7C%20Android%20%7C%20%E5%B0%8F%E7%A8%8B%E5%BA%8F%20%7C%20H5-00B578?style=flat-square" alt="Platforms" />
   <img src="https://img.shields.io/badge/Theme-Adaptive%20Color%20%26%20Style-FF8F1F?style=flat-square" alt="Adaptive Theme & Style" />
+  <img src="https://img.shields.io/badge/Docs-%E4%B8%AD%E6%96%87%20%7C%20English-7C3AED?style=flat-square" alt="Bilingual Docs" />
   <img src="https://img.shields.io/badge/License-MIT-64748B?style=flat-square" alt="MIT License" />
 </p>
+
+> Portable, brand-agnostic cross-platform mobile UI/UE design system Agent Skill (iOS · Android · Mini Programs · Mobile H5) with adaptive theme colors, 5 visual style profiles, and an optional lightweight App Store / Brand Promo mode. Read in [English](README.en.md).
 
 一套**通用、可移植、无品牌绑定**的移动端跨端 UI/UE 设计与开发规范 Agent Skill，覆盖 **iOS · Android · 微信小程序 · Mobile HTML5（H5）**。
 
@@ -47,6 +54,11 @@
 按 [`references/promo-appstore.md`](references/promo-appstore.md) 输出的 5 屏 App Store 6.9"（`1320×2868`）构图节奏示范——复用项目同源主题色 `#00A870`，前三张在搜索缩略图尺寸下自成闭环，依次采用「定位主视觉 → 破框弹出 → 节奏反色卡 → 去机身特写 → 纯文字品牌收尾」：
 
 ![App Store 6.9 inch Promo Showcase](assets/appstore-showcase.png)
+
+#### 英文版跨端与 App Store 示例（English Visuals）
+![English Hero Showcase](assets/hero-banner-en.png)
+
+![App Store 6.9 inch Promo Showcase English](assets/appstore-showcase-en.png)
 
 ---
 
@@ -129,13 +141,16 @@ git clone https://github.com/shaveKevin/mobile-ui-ue-spec.git .agents/skills/mob
 ```text
 mobile-ui-ue-spec/
 ├── SKILL.md                           # Agent Skill 主入口（渐进式加载指令 + 10 项门禁清单）
-├── README.md                          # 项目文档与安装指南
+├── README.md                          # 中文项目文档与安装指南
+├── README.en.md                       # English documentation
 ├── LICENSE                            # MIT 开源协议
-├── assets/                            # README 示例预览图
+├── assets/                            # 中英文示例预览图
 │   ├── hero-banner.png
+│   ├── hero-banner-en.png
 │   ├── handbook-light.png
 │   ├── handbook-dark.png
-│   └── appstore-showcase.png
+│   ├── appstore-showcase.png
+│   └── appstore-showcase-en.png
 ├── references/
 │   ├── spec-full.md                   # 完整跨端 UI/UE 设计与交互规范手册
 │   └── promo-appstore.md              # 可选轻量指南：品牌宣传图 / App Store 商店图 / 产品落地页
