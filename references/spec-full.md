@@ -1,165 +1,66 @@
-# 移动端跨端 UI/UE 设计规范（完整参考手册）
+# Mobile UI/UE Reference Tables (iOS / Android / Mini Program / H5)
 
-> 适用端：**iOS · Android · 小程序（微信等） · Mobile HTML5（H5）**
-> 主题架构：**无品牌绑定 · 支持按项目主体动态调整「主体色 + 主体风格」**
+## 1. Units & Safe Areas (Base `375×812pt @1x`)
 
----
+| Platform | Layout / Font | 1pt Map | Status Bar | Nav Bar | Tab Bar | Bottom Safe |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **iOS** | `pt` / `pt` | `1pt` (`@2x/@3x`) | `44–59pt` (dynamic) | `44pt` centered | `49pt` + safe | `34pt` / `0` |
+| **Android** | `dp` / `sp` | `1dp` (`360–375dp`) | `24–36dp` (dynamic) | `48–56dp` left | `50–56dp` + nav | `16–24dp` / `48dp` |
+| **Mini Program** | `rpx` / `px` | `2rpx` (`750rpx` w) | `statusBarHeight` | capsule-aligned, **≥94pt right clear** | `50px` + safe | `safeArea.bottom` |
+| **H5** | `px`/`vw`/`rem` | `0.267vw` | `env(safe-area-inset-top)` | `44px` | `50px` + safe | `env(safe-area-inset-bottom)` |
 
-## 一、 设计原则、主体风格适配与跨端策略
+- Screen bounds: small `320–360pt` compress outer margin `16→12pt`; large `414–430pt` keep `16pt` margin and stretch fluidly; tablet/foldable `≥600pt` cap `max-width: 600pt` or split 2-column.
 
-### 0. 按项目主体调整「主体色 + 主体风格」
-不同项目主体（如金融交易、效率工具、生活电商、社交内容、极客产品）拥有截然不同的品牌识别与视觉气质。本规范将 **视觉个性参数化为可插拔配置（Theme Profile）**，同时保持交互/人机工学红线恒定：
+## 2. Spacing, Grid & Elevation
 
-1. **主体色（Theme Color）**：读取项目既有主题色或按项目主体设定 `--theme-brand`，自动派生按压态、浅底、深色提亮色及 WCAG 感知亮度反色文字 `--theme-on-brand`。
-2. **主体风格（Style Profile，5 维可调）**：
-   - **圆角气质 (`radiusProfile`)**：`sharp`（按钮 `6pt`/卡片 `8pt`） / `balanced`（`8pt`/`12pt`） / `soft`（胶囊主钮 `Full`/卡片 `16pt`）
-   - **表面材质 (`surfaceStyle`)**：`flat-hairline`（灰底白卡+细线） / `soft-elevated`（柔影留白） / `translucent-glass`（毛玻璃顶底栏） / `bordered-crisp`（清晰 1px 描边）
-   - **信息密度 (`density`)**：`compact`（卡内边距 `12pt`、行高 `44~48pt`） / `comfortable`（`16pt`、`48~52pt`） / `spacious`（`18~20pt`、`52~56pt`）
-   - **排版气质 (`typographyMood`)**：`neutral-clean`（克制系统字体） / `editorial-warm`（大标题强对比与宽行距） / `data-numeric`（强等宽数字指标层级）
-   - **动效性格 (`motionMood`)**：`snappy`（`150~200ms` 利落快切） / `fluid`（`260~280ms` 顺滑） / `playful`（轻弹性反馈 `300ms`）
+- **Spacing**: `space-1` `4pt` (icon-text/tag) · `space-2` `8pt` (control gap) · `space-3` `12pt` (card gap/gutter) · `space-4` `16pt` (page margin/card pad) · `space-5` `20pt` (modal pad) · `space-6` `24pt` (section gap) · `space-8` `32pt` (bottom breathe).
+- **Grid**: 4-col (or 12-col), Margin `16pt`, Gutter `12pt`; 2-col waterfall Margin `12pt`, Gutter `8–10pt`.
+- **Z-Index**: `L0 Page 0` → `L1 Card 10` → `L2 Sticky/FAB 100` → `L3 Popover 500` → `L4 Modal/Sheet 1000` → `L5 Toast 2000`.
 
-| 推荐起点预设 (`data-style`) | 适配项目主体 | 圆角 | 表面材质 | 密度 | 动效 |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `minimal` 现代极简 | 效率工具、SaaS、通用业务 | 平衡 (`8/12pt`) | `flat-hairline` | `comfortable` | `fluid` |
-| `glass` 原生清透 | iOS 原生感、影音、系统工具 | 柔和 (`10/14pt`) | `translucent-glass` | `comfortable` | `fluid` |
-| `pro` 专业稳重 | 金融、交易、数据看板、B端 | 利落 (`6/8pt`) | `bordered-crisp` | `compact` | `snappy` |
-| `soft` 柔和亲和 | 消费电商、生活服务、健康、社交 | 柔圆 (`Full/16pt`) | `soft-elevated` | `spacious` | `playful` |
-| `editorial` 极客锐利 | 内容社区、杂志阅读、创意/极客 | 锐利 (`4/6pt`) | `bordered-crisp` | `comfortable` | `snappy` |
+## 3. Semantic & Neutral Color Tokens
 
-> 若接入已有代码库，优先提取并沿用仓库现有的主题色、圆角、阴影与字号体系，不强行推翻既有品牌识别。
-
-### 1. 核心原则
-- **清晰优先（Clarity）**：信息层级分明，单屏核心视觉焦点不超过 1 个。
-- **效率与单手友好（Efficiency）**：高频操作落在屏幕下半部拇指舒适区，减少跳转与输入。
-- **克制与一致（Consistency）**：同类控件在不同页面与不同端保持统一语义与反馈。
-- **平台尊重（Platform Native）**：业务组件视觉四端统一；导航、手势、安全区与权限弹窗遵循各端原生习惯。
-
-### 2. 四端分工矩阵
-
-| 维度 | 四端统一层 | 平台差异层 |
-| :--- | :--- | :--- |
-| 视觉基础 | 主题插槽、语义色、字阶、间距、圆角、图标 | 系统默认字体回退、阴影/毛玻璃细节 |
-| 布局与安全区 | 栅格结构、卡片内边距、流式布局 | 状态栏、底部安全区、小程序右上角胶囊避让 |
-| 导航与交互 | 业务流程、表单规则、6 大页面状态 | 返回手势/物理返回键、分享入口、原生权限弹窗 |
-
----
-
-## 二、 画布基准、单位换算与安全区
-
-### 1. 画布与单位映射
-- 主设计画布：**`375 × 812 pt`（1x 逻辑像素）**，导出 `@2x` / `@3x`。
-
-| 平台 | 布局单位 | 字号单位 | 与 1x 换算关系 | 注意事项 |
-| :--- | :--- | :--- | :--- | :--- |
-| iOS | `pt` | `pt` | `1pt = 1pt` | `@2x` 750px / `@3x` 1125px |
-| Android | `dp` | `sp` | `1dp ≈ 1pt` | 基准 360~375dp；固定容器防 `sp` 放大破版 |
-| 小程序 | `rpx` | `rpx` / `px` | `1pt = 2rpx` | 大屏/折叠屏下 `rpx` 会等比放大，核心文字/导航可用 `px` |
-| HTML5 | `px` / `vw` / `rem` | `px` / `rem` | `1vw = 3.75px` | 大屏建议限制容器 `max-width: 480px~600px` |
-
-### 2. 四端系统栏与安全区
-
-| 区域 | iOS | Android | 小程序 | HTML5 |
-| :--- | :--- | :--- | :--- | :--- |
-| Status Bar | `44/47/54/59pt`（动态） | `24~36dp`（动态） | `getWindowInfo().statusBarHeight` | `env(safe-area-inset-top)` |
-| Nav Bar | `44pt`（居中标题） | `48~56dp`（靠左标题） | 垂直对齐胶囊，**右侧预留 ≥ 94pt (188rpx)** | `44px` |
-| Tab Bar | `49pt` + 安全区 | `50~56dp` + 导航条 | `50px` + 安全区 | `50px` + 安全区 |
-| Bottom Safe Area | `34pt` / `0pt` | `16~24dp` / `48dp` | `safeArea.bottom` | `env(safe-area-inset-bottom)` |
-
----
-
-## 三、 布局、栅格与空间规范
-
-### 1. 间距体系（8pt 基准 + 4pt 微调）
-- `space-1` (`4pt`)：图标与紧邻文字、标签内边距
-- `space-2` (`8pt`)：图文间距、相邻标签间距
-- `space-3` (`12pt`)：卡片垂直间距、栅格 Gutter、紧凑卡片内边距
-- `space-4` (`16pt`)：**页面标准左右 Margin**、标准卡片 Padding
-- `space-5` (`20pt`)：弹窗内边距
-- `space-6` (`24pt`)：页面大区块间距
-- `space-8` (`32pt`)：页面底部留白、空状态与按钮间距
-
-### 2. 栅格与层级
-- 竖屏 4 列（复杂页 12 列），`Margin = 16pt`，`Gutter = 12pt`；双列商品流 `Margin = 12pt`，`Gutter = 8~10pt`。
-- 层级 `z-index`：`L0 页面 (0)` → `L1 卡片 (10)` → `L2 吸顶/吸底 (100)` → `L3 气泡浮层 (500)` → `L4 模态弹窗 (1000)` → `L5 全局 Toast (2000)`。
-- **1px 物理细线**：iOS/Android 用 `0.5pt`/`0.5dp`；H5/小程序用伪元素 `transform: scaleY(0.5)`。
-
----
-
-## 四、 无品牌绑定色彩体系与深色模式
-
-### 1. 主题插槽派生规则（不限定品牌色）
-接入具体应用时只需提供主色 `--theme-brand`：
-- **按压态 (`active`)**：浅色模式降低明度 ~11%（若主色接近纯黑则提亮 ~12%）。
-- **浅色底 (`tint`)**：浅色模式 `10%` 透明；深色模式 `18%` 透明。
-- **深色模式主色**：将明度自动抬升至 `56%~72%`、适度降低饱和度，避免深底光晕。
-- **主色反字 (`on-brand`)**：相对亮度 `L > 0.36` 自动配 `#1A1D24`，其余配 `#FFFFFF`。
-
-### 2. 语义色与中性色阶
-
-| Token | 浅色模式 (Light) | 深色模式 (Dark) | 场景 |
+| Token | Light | Dark | Usage |
 | :--- | :--- | :--- | :--- |
-| `semantic-success` | `#00B578` | `#1FC98E` | 成功、已完成 |
-| `semantic-warning` | `#FF8F1F` | `#FFA340` | 警告、待处理 |
-| `semantic-danger` | `#FF3141` | `#FF525F` | 校验错误、危险操作、红点角标 |
-| `text-primary` | `#1A1D24` | `#F2F4F8` | 标题、正文、核心数值 |
-| `text-secondary` | `#5C6270` | `#A6AEBE` | 副标题、次级文案 |
-| `text-tertiary` | `#8C93A3` | `#6F7788` | 辅助说明、占位符 |
-| `text-disabled` | `#B8BEC9` | `#4A505E` | 禁用文案 |
-| `bg-page` | `#F5F6F8` | `#0D0E11` | L0 页面背景 |
-| `bg-surface` | `#FFFFFF` | `#181A20` | L1 卡片背景 |
-| `bg-elevated` | `#FFFFFF` | `#23262F` | L4 弹窗/抽屉背景（深色海拔提亮） |
-| `bg-fill` | `#F0F2F5` | `#252832` | 输入框、次按钮、骨架屏底色 |
-| `border-divider` | `#EBEDF0` | `#2B2F3A` | 分割线、轻描边 |
+| `semantic-success` | `#00B578` | `#1FC98E` | Success / positive |
+| `semantic-warning` | `#FF8F1F` | `#FFA340` | Warning / pending |
+| `semantic-danger` | `#FF3141` | `#FF525F` | Error / destructive / badge |
+| `text-primary` | `#1A1D24` | `#F2F4F8` | Titles / body / key numbers |
+| `text-secondary` | `#5C6270` | `#A6AEBE` | Subtitles / secondary labels |
+| `text-tertiary` | `#8C93A3` | `#6F7788` | Hints / timestamps / placeholders |
+| `text-disabled` | `#B8BEC9` | `#4A505E` | Disabled copy |
+| `bg-page` (L0) | `#F5F6F8` | `#0D0E11` | Canvas background |
+| `bg-surface` (L1) | `#FFFFFF` | `#181A20` | Cards / list rows |
+| `bg-elevated` (L4) | `#FFFFFF` | `#23262F` | Dialogs / sheets (brighter in dark) |
+| `bg-fill` | `#F0F2F5` | `#252832` | Inputs / secondary fill / skeletons |
+| `border-divider` | `#EBEDF0` | `#2B2F3A` | 0.5pt hairlines / light borders |
+| `bg-mask` | `rgba(0,0,0,0.55)` | `rgba(0,0,0,0.72)` | Modal backdrop |
 
----
+## 4. Typography Scale
 
-## 五、 字体与排版
+Stack: `-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans CJK SC", Roboto, sans-serif`
 
-- **跨端字体栈**：`-apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Noto Sans CJK SC", Roboto, sans-serif`
-- **等宽数字**：金额、倒计时、数据看板统一启用 `font-variant-numeric: tabular-nums;`。
+| Level | Size / LH | Weight | Usage |
+| :--- | :--- | :--- | :--- |
+| Display | `32 / 40pt` | 700 | Hero numbers / amounts |
+| H1 / H2 | `24/32` · `20/28` | 600 | Large title / result header |
+| Title Lg / Md | `17/24` · `16/22` | 600 / 500 | Nav/Dialog title · Card/CTA |
+| Body / Sub | `14–15/22` · `13/18` | 400 | Reading body · Field hints |
+| Caption / Micro | `12/16` · `11/14` | 400 / 500 | Tags/time · TabBar/badges (`≥10pt`) |
 
-| 层级 | 字号 | 行高 | 字重 | 场景 |
+## 5. Components, Icons & Media
+
+- **Buttons**: Large `44–48pt` (`16pt M`), Medium `36–40pt` (`14pt M`), Small `28–32pt` (`12pt M`); 4 states (`default / active / loading / disabled 40%`).
+- **Form Rows**: `48–52pt` single-line, `64–72pt` two-line; inline clear `×`, inline field errors.
+- **Overlays**: `Toast` ≤ 2 lines `1.5–2.5s` non-blocking; `Dialog` `280–312pt` wide, Cancel left / Confirm right with explicit verbs; `Bottom Sheet` top radius `12–22pt` (by style), `≤ 85%` height.
+- **Icons & Images**: `16/20/24pt` monochrome SVG (`24pt` box with `2pt` padding, `1.5–1.75pt` round stroke); image ratios `1:1 / 4:3 / 16:9 / 3:4` with `cover` crop + placeholder/fallback.
+
+## 6. Platform Interactions, Motion & Haptics
+
+| Scenario | iOS | Android | Mini Program | H5 |
 | :--- | :--- | :--- | :--- | :--- |
-| Display | `32pt` | `40pt` | 700 | 核心大金额 / 指标 |
-| H1 | `24pt` | `32pt` | 600 | 页面大标题 |
-| H2 | `20pt` | `28pt` | 600 | 结果页标题 / 二级金额 |
-| Title Lg | `17pt` | `24pt` | 600 | 导航栏 / 弹窗标题 |
-| Title Md | `16pt` | `22pt` | 500 | 卡片标题 / 大按钮 |
-| Body | `14~15pt` | `22pt` | 400 | 正文阅读 |
-| Sub | `13pt` | `18pt` | 400 | 次要说明 / 表单辅助 |
-| Caption | `12pt` | `16pt` | 400 | 时间戳 / 状态标签 |
-| Micro | `10~11pt` | `14pt` | 500 | TabBar / 角标（严禁 `<10pt`） |
+| **Back** | Left-edge swipe + nav back | Edge swipe / hardware back (close modals first) | Nav back + swipe; root shows Home | History fallback to Home |
+| **Share** | System Share Sheet | Custom sheet + system share | Native `<button open-type="share">` | WeChat JSSDK / copy link |
+| **Permissions** | Pre-prompt context | **Top purpose banner required** | Native privacy dialog + settings link | Browser prompt + fallback |
 
----
-
-## 六、 图标、圆角与图片
-
-- **图标尺寸**：`12 / 16 / 20 / 24 / 28 / 32 / 48pt`；`24×24pt` 画布四周留 `2pt` 安全边距，统一 `1.5~1.75pt` 圆头描边。优先交付 SVG / VectorDrawable。
-- **圆角体系**：`xs 4pt`（Tag）、`sm 8pt`（按钮/输入框/Toast）、`md 12pt`（卡片/Dialog）、`lg 16pt`（Bottom Sheet 顶部）、`full 9999pt`（胶囊/头像/Switch）。
-- **同心圆角公式**：`外圆角 = 内圆角 + 内边距`。
-- **图片比例**：`1:1` / `4:3` / `16:9` / `3:4`，统一 `cover` 裁剪，禁止拉伸变形，必须带加载占位与失败兜底图。
-
----
-
-## 七、 核心组件与 UE 交互差异
-
-### 1. 核心组件规范
-- **热区铁律**：所有可点击元素热区 **≥ `44×44pt`**（Android `48×48dp`）。
-- **按钮**：大 `44~48pt`、中 `36~40pt`、小 `28~32pt`；同屏实心主按钮 ≤ 1 个；具备默认/按压/加载/禁用四态。
-- **表单**：行高 `48~52pt`；按字段类型匹配 `tel`/`decimal`/`email`/`search` 键盘；就近行内报错；软键盘弹起自动滚动避让。
-- **浮层**：
-  - `Toast`：最多 2 行，停留 `1.5~2.5s`，非阻断。
-  - `Dialog`：宽 `280~312pt`，左取消右确认，明确动词文案。
-  - `Bottom Sheet`：顶部圆角 `16pt`，最高 ≤ `85%`，支持下拉/点遮罩关闭。
-
-### 2. 四端核心交互差异
-
-| 场景 | iOS | Android | 小程序 | HTML5 |
-| :--- | :--- | :--- | :--- | :--- |
-| 返回 | 左边缘右滑 + 顶栏返回 | 侧滑/物理返回键（先关弹窗再退页） | 顶栏返回 + 边缘右滑；根页回首页 | History 栈兜底防死循环 |
-| 分享 | 系统 Share Sheet / 抽屉 | 自定义抽屉 + 系统分享 | 原生 `<button open-type="share">` | 微信 JSSDK / 浏览器复制链接 |
-| 权限 | 场景说明后再触发系统弹窗 | **必须同步顶部说明权限用途**（合规） | 原生隐私指引弹窗 + 引导设置 | 浏览器权限 + 降级方案 |
-
-### 3. 动效与触觉反馈
-- **时长**：微交互 `100~150ms`；弹窗/抽屉入场 `260~300ms`（`cubic-bezier(0.22, 1, 0.36, 1)`），退场 `200~220ms`（`cubic-bezier(0.4, 0, 1, 1)`）；页面转场 `300~350ms`。
-- **触觉（Haptics）**：开关/Tab/滚轮用 `Light`，主操作成功/扫码用 `Medium`，校验失败用 `Error`。
+- **Motion**: Fast `100–150ms`; Enter `260–300ms` (`cubic-bezier(0.22,1,0.36,1)`); Exit `200–220ms` (`cubic-bezier(0.4,0,1,1)`); Page `300–350ms`.
+- **Haptics**: `Light` (toggle/tab/picker), `Medium` (success/scan), `Error` (validation fail).
