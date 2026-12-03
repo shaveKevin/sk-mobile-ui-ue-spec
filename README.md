@@ -146,7 +146,7 @@ sk-mobile-ui-ue-spec/
 ├── SKILL.md                           # Agent Skill 主入口（渐进式加载指令 + 10 项门禁清单）
 ├── README.md                          # 中文项目文档与安装指南
 ├── README.en.md                       # English documentation
-├── LICENSE                            # MIT 开源协议
+├── LICENSE.md                            # MIT 开源协议
 ├── assets/                            # 中英文示例预览图
 │   ├── hero-banner.png
 │   ├── hero-banner-en.png
@@ -165,4 +165,4 @@ sk-mobile-ui-ue-spec/
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE.md)

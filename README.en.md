@@ -137,7 +137,7 @@ sk-mobile-ui-ue-spec/
 ├── SKILL.md                           # Main Agent Skill entry (progressive disclosure + QA gate)
 ├── README.md                          # Chinese documentation (简体中文)
 ├── README.en.md                       # English documentation
-├── LICENSE                            # MIT License
+├── LICENSE.md                            # MIT License
 ├── assets/                            # Bilingual visual previews (ZH + EN)
 │   ├── hero-banner.png                # 4-platform realistic showcase (ZH)
 │   ├── hero-banner-en.png             # 4-platform realistic showcase (EN)
@@ -156,4 +156,4 @@ sk-mobile-ui-ue-spec/
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE.md)
