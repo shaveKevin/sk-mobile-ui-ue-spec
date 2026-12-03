@@ -40,6 +40,12 @@
 | :---: | :---: |
 | ![Light Mode Handbook](assets/handbook-light.png) | ![Dark Mode Handbook](assets/handbook-dark.png) |
 
+### 品牌宣传图 / App Store 商店图示例（可选轻量模式）
+
+按 [`references/promo-appstore.md`](references/promo-appstore.md) 输出的 5 屏 App Store 6.9"（`1320×2868`）构图节奏示范——复用项目同源主题色 `#00A870`，前三张在搜索缩略图尺寸下自成闭环，依次采用「定位主视觉 → 破框弹出 → 节奏反色卡 → 去机身特写 → 纯文字品牌收尾」：
+
+![App Store 6.9 inch Promo Showcase](assets/appstore-showcase.png)
+
 ---
 
 ## 快速安装与移植
@@ -126,7 +132,8 @@ mobile-ui-ue-spec/
 ├── assets/                            # README 示例预览图
 │   ├── hero-banner.png
 │   ├── handbook-light.png
-│   └── handbook-dark.png
+│   ├── handbook-dark.png
+│   └── appstore-showcase.png
 ├── references/
 │   ├── spec-full.md                   # 完整跨端 UI/UE 设计与交互规范手册
 │   └── promo-appstore.md              # 可选轻量指南：品牌宣传图 / App Store 商店图 / 产品落地页
